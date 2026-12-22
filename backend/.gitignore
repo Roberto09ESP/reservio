@@ -1,0 +1,5 @@
+# Librerías: se vuelven a descargar con "npm install"
+node_modules/
+
+# Contraseñas y configuración privada: NUNCA se sube a Git
+.env
