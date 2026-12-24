@@ -1,4 +1,4 @@
-// Rutas de /api/auth (inicio y cierre de sesión)
+﻿// Rutas de /api/auth (inicio y cierre de sesión)
 
 const express = require('express');
 const passport = require('../config/google');
@@ -17,7 +17,7 @@ router.get(
   // Si todo va bien, Passport ya ha guardado la sesión.
   // De momento mostramos sus datos; más adelante iremos a la página principal.
   (req, res) => {
-    res.redirect('/api/auth/me');
+    res.redirect('/');
   },
   // Si se rechaza el acceso (ha cancelado, está inactivo...), respondemos 401.
   // Los demás fallos pasan al control de errores de server.js.
@@ -45,3 +45,4 @@ router.post('/logout', (req, res, next) => {
 });
 
 module.exports = router;
+

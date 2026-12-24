@@ -1,0 +1,49 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reservio — Panel de reservas</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Reservio</h1>
+      <div id="auth-box">Cargando sesión...</div>
+    </header>
+
+    <section id="login-panel" class="card hidden">
+      <h2>Inicia sesión</h2>
+      <p>Necesitas tu cuenta de Google para consultar y gestionar tus reservas.</p>
+      <a class="btn" href="/api/auth/google">Entrar con Google</a>
+    </section>
+
+    <section id="app-panel" class="hidden">
+      <div class="card">
+        <h2>Nueva reserva</h2>
+        <form id="reserva-form">
+          <label for="clase-select">Clase</label>
+          <select id="clase-select" name="clase_id" required></select>
+
+          <label for="fecha-input">Fecha</label>
+          <input id="fecha-input" name="fecha" type="date" required />
+
+          <button type="submit" class="btn">Reservar</button>
+        </form>
+        <p id="feedback" class="feedback" role="status"></p>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <h2>Mis reservas</h2>
+          <button id="refresh-btn" type="button" class="btn secondary">Actualizar</button>
+        </div>
+        <ul id="reservas-list" class="list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

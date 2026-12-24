@@ -1,3 +1,4 @@
+﻿const path = require('path');
 // Archivo principal: arranca el servidor de Reservio
 
 require('dotenv').config(); // Lee el archivo .env (tiene que ir lo primero)
@@ -34,6 +35,8 @@ app.use('/api/auth', require('./rutas/auth'));
 app.use('/api/clases', require('./rutas/clases'));
 app.use('/api/reservas', require('./rutas/reservas'));
 
+app.use(express.static(path.join(__dirname, '..', 'frontend')));
+
 // Si la petición llega hasta aquí, ninguna ruta anterior la ha atendido.
 // Por eso este bloque tiene que ir después de todas las rutas.
 app.use((req, res) => {
@@ -47,8 +50,10 @@ app.use((error, req, res, next) => {
   res.status(error.status || 500).json({ ok: false, error: 'No se ha podido procesar la petición' });
 });
 
+
 const puerto = process.env.PORT || 3000;
 
 app.listen(puerto, () => {
   console.log(`Servidor de Reservio en http://localhost:${puerto}`);
 });
+
