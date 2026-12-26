@@ -10,6 +10,9 @@ const feedback = document.getElementById('feedback');
 // Dirección del back-end (la web está en el puerto 5500 y la API en el 3000)
 const API_URL = 'http://localhost:3000';
 
+// Clases recibidas de la API. Las guardamos para usarlas también en las fichas
+let clasesCargadas = [];
+
 function setFeedback(msg, isError = false) {
   feedback.textContent = msg;
   feedback.className = `feedback ${isError ? 'err' : 'ok'}`;
@@ -66,13 +69,16 @@ async function loadClases() {
     return;
   }
   const clases = extractList(data, 'clases');
+  clasesCargadas = clases;
   if (!clases.length) {
     claseSelect.innerHTML = '<option value="">Sin clases disponibles</option>';
     return;
   }
+  const elegida = claseSelect.value; // Para no perder la clase elegida al actualizar la lista
   claseSelect.innerHTML = clases
     .map((c) => `<option value="${c.id_clase}">${c.actividad} — ${formatearFecha(c.fecha, c.hora_inicio)}</option>`)
     .join('');
+  if (elegida) claseSelect.value = elegida;
 }
 
 async function loadReservas() {
@@ -135,7 +141,7 @@ reservaForm.addEventListener('submit', async (e) => {
     return;
   }
   setFeedback('Reserva creada correctamente.');
-  await loadReservas();
+  await Promise.all([loadReservas(), loadClases()]); // loadClases actualiza las plazas libres
 });
 
 reservasList.addEventListener('click', async (e) => {
@@ -152,10 +158,109 @@ reservasList.addEventListener('click', async (e) => {
     return;
   }
   setFeedback('Reserva cancelada.');
-  await loadReservas();
+  await Promise.all([loadReservas(), loadClases()]);
 });
 
 refreshBtn.addEventListener('click', loadReservas);
+
+// ---------- Ficha de cada actividad ----------
+
+const ficha = document.getElementById('ficha');
+const fichaClases = document.getElementById('ficha-clases');
+
+// Textos orientativos de cada actividad
+const INFO_ACTIVIDADES = {
+  Boxeo: {
+    descripcion: 'Entrenamiento de boxeo sin contacto, con técnica y trabajo de saco.',
+    nivel: 'Todos los niveles. Intensidad alta.',
+    llevar: 'Guantes, vendas, toalla y agua.',
+  },
+  Pilates: {
+    descripcion: 'Ejercicios de control postural, abdomen y movilidad.',
+    nivel: 'Todos los niveles. Intensidad suave o media.',
+    llevar: 'Ropa cómoda, calcetines antideslizantes y agua.',
+  },
+  Aquagym: {
+    descripcion: 'Ejercicio físico en la piscina, con poco impacto en las articulaciones.',
+    nivel: 'Todos los niveles. Intensidad media.',
+    llevar: 'Bañador, gorro, chanclas y toalla.',
+  },
+  Gimnasio: {
+    descripcion: 'Entrenamiento en la sala de musculación y cardio.',
+    nivel: 'Todos los niveles. Cada persona elige su intensidad.',
+    llevar: 'Ropa y zapatillas deportivas, toalla y agua.',
+  },
+};
+
+// Devuelve las clases de una actividad que están programadas y aún no han empezado
+function clasesFuturas(actividad) {
+  return clasesCargadas.filter((c) =>
+    c.actividad === actividad &&
+    c.estado === 'programada' &&
+    new Date(`${c.fecha}T${c.hora_inicio}`) > new Date()
+  );
+}
+
+function pintarClasesFicha(actividad) {
+  // Sin sesión, el panel de reservas está oculto y no se puede reservar
+  if (appPanel.classList.contains('hidden')) {
+    fichaClases.innerHTML = '<li class="ficha-aviso">Inicia sesión para ver las clases y reservar.</li>';
+    return;
+  }
+  const clases = clasesFuturas(actividad);
+  if (!clases.length) {
+    fichaClases.innerHTML = '<li class="ficha-aviso">Ahora mismo no hay clases programadas.</li>';
+    return;
+  }
+  fichaClases.innerHTML = clases
+    .map((c) => {
+      const completa = c.plazas_libres <= 0;
+      return `
+        <li>
+          <div>
+            <strong>${formatearFecha(c.fecha, c.hora_inicio)}</strong>
+            <div>${completa ? 'Sin plazas libres' : `Plazas libres: ${c.plazas_libres} de ${c.plazas_totales}`}</div>
+          </div>
+          <button type="button" class="btn" data-clase="${c.id_clase}" ${completa ? 'disabled' : ''}>${completa ? 'Completa' : 'Elegir'}</button>
+        </li>`;
+    })
+    .join('');
+}
+
+function abrirFicha(tarjeta) {
+  const actividad = tarjeta.dataset.actividad;
+  const info = INFO_ACTIVIDADES[actividad];
+  document.getElementById('ficha-cabecera').className = tarjeta.className; // Mismo color que la tarjeta
+  document.getElementById('ficha-icono').innerHTML = tarjeta.querySelector('svg').outerHTML;
+  document.getElementById('ficha-titulo').textContent = actividad;
+  document.getElementById('ficha-descripcion').textContent = info.descripcion;
+  document.getElementById('ficha-nivel').textContent = info.nivel;
+  document.getElementById('ficha-llevar').textContent = info.llevar;
+  pintarClasesFicha(actividad);
+  ficha.showModal(); // El navegador se encarga de cerrarla con ESC
+}
+
+document.querySelectorAll('.actividades button').forEach((tarjeta) => {
+  tarjeta.addEventListener('click', () => abrirFicha(tarjeta));
+});
+
+document.getElementById('ficha-cerrar').addEventListener('click', () => ficha.close());
+
+// El contenido ocupa toda la ficha: si el clic es en el propio <dialog>, ha sido fuera
+ficha.addEventListener('click', (e) => {
+  if (e.target === ficha) ficha.close();
+});
+
+// "Elegir" solo marca la clase en el formulario. Se reserva con el botón de siempre
+fichaClases.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-clase]');
+  if (!btn) return;
+  claseSelect.value = btn.dataset.clase;
+  setFeedback('');
+  ficha.close();
+  reservaForm.scrollIntoView({ block: 'center' });
+  reservaForm.querySelector('button').focus();
+});
 
 (async function init() {
   const user = await checkSession();

@@ -25,36 +25,44 @@
   </header>
 
   <main class="container">
-    <!-- Banner decorativo: dibujos SVG y degradados de styles.css, sin fotos externas -->
+    <!-- Tarjetas de actividades: al pulsar una, app.js abre su ficha (el <dialog> del final) -->
     <ul class="actividades" aria-label="Actividades del gimnasio">
-      <li class="boxeo">
-        <svg viewBox="0 0 48 48" aria-hidden="true">
-          <path d="M15 32V17a10 10 0 0 1 10-10h3a10 10 0 0 1 10 10v6a11 11 0 0 1-4 9z" />
-          <path d="M15 25h-1a5 5 0 0 1-5-5v-1a4 4 0 0 1 8 0v1h9" />
-          <path d="M16 37h17v5H16z" />
-        </svg>
-        Boxeo
+      <li>
+        <button type="button" class="boxeo" data-actividad="Boxeo" aria-haspopup="dialog">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M15 32V17a10 10 0 0 1 10-10h3a10 10 0 0 1 10 10v6a11 11 0 0 1-4 9z" />
+            <path d="M15 25h-1a5 5 0 0 1-5-5v-1a4 4 0 0 1 8 0v1h9" />
+            <path d="M16 37h17v5H16z" />
+          </svg>
+          Boxeo
+        </button>
       </li>
-      <li class="pilates">
-        <svg viewBox="0 0 48 48" aria-hidden="true">
-          <circle cx="11" cy="11" r="4" />
-          <path d="M14 19l8 16 20-19M16 23l17-2M6 42h36" />
-        </svg>
-        Pilates
+      <li>
+        <button type="button" class="pilates" data-actividad="Pilates" aria-haspopup="dialog">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="11" cy="11" r="4" />
+            <path d="M14 19l8 16 20-19M16 23l17-2M6 42h36" />
+          </svg>
+          Pilates
+        </button>
       </li>
-      <li class="aquagym">
-        <svg viewBox="0 0 48 48" aria-hidden="true">
-          <circle cx="24" cy="13" r="5" />
-          <path d="M9 11l9 12h12l9-12" />
-          <path d="M5 32c4-4 8-4 12.7 0s8 4 12.7 0 8-4 12.6 0M5 41c4-4 8-4 12.7 0s8 4 12.7 0 8-4 12.6 0" />
-        </svg>
-        Aquagym
+      <li>
+        <button type="button" class="aquagym" data-actividad="Aquagym" aria-haspopup="dialog">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="13" r="5" />
+            <path d="M9 11l9 12h12l9-12" />
+            <path d="M5 32c4-4 8-4 12.7 0s8 4 12.7 0 8-4 12.6 0M5 41c4-4 8-4 12.7 0s8 4 12.7 0 8-4 12.6 0" />
+          </svg>
+          Aquagym
+        </button>
       </li>
-      <li class="gimnasio">
-        <svg viewBox="0 0 48 48" aria-hidden="true">
-          <path d="M17 24h14M12 12h5v24h-5zM31 12h5v24h-5zM7 18v12M41 18v12" />
-        </svg>
-        Gimnasio
+      <li>
+        <button type="button" class="gimnasio" data-actividad="Gimnasio" aria-haspopup="dialog">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M17 24h14M12 12h5v24h-5zM31 12h5v24h-5zM7 18v12M41 18v12" />
+          </svg>
+          Gimnasio
+        </button>
       </li>
     </ul>
 
@@ -98,6 +106,26 @@
       </div>
     </section>
   </main>
+
+  <!-- Ficha de una actividad. <dialog> es una ventana del propio navegador: ya se cierra con ESC -->
+  <dialog id="ficha" aria-labelledby="ficha-titulo">
+    <div id="ficha-cabecera">
+      <span id="ficha-icono"></span>
+      <h2 id="ficha-titulo"></h2>
+      <button id="ficha-cerrar" type="button" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="ficha-cuerpo">
+      <p id="ficha-descripcion"></p>
+      <dl>
+        <dt>Nivel orientativo</dt>
+        <dd id="ficha-nivel"></dd>
+        <dt>Qué llevar</dt>
+        <dd id="ficha-llevar"></dd>
+      </dl>
+      <h3>Próximas clases</h3>
+      <ul id="ficha-clases"></ul>
+    </div>
+  </dialog>
 
   <script src="/app.js"></script>
 </body>

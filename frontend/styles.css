@@ -82,27 +82,40 @@ h2 { font-size: 1.5rem; }
 #login-panel h2 { font-size: 1.9rem; }
 #login-panel p { max-width: 25rem; margin: 0.6rem auto 1.75rem; color: var(--texto-suave); }
 
-/* ---------- Banner de actividades ---------- */
+/* ---------- Tarjetas de actividades ---------- */
 .actividades {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
   margin: 0 0 1.5rem;
   padding: 0;
-  overflow: hidden; /* Recorta las esquinas de los cuatro paneles */
-  border-radius: 16px;
-  box-shadow: var(--sombra);
   list-style: none;
 }
-.actividades li {
+.actividades button {
   display: grid;
   justify-items: center;
   gap: 0.5rem;
+  width: 100%;
   padding: 1.4rem 0.25rem 1.1rem;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.22);
   color: #fff;
   font-family: var(--titulos);
   font-size: 1.1rem;
+  cursor: pointer;
+  transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
 }
-.actividades svg {
+/* Relieve: la tarjeta sube y su sombra crece, con el ratón o con el teclado */
+.actividades button:hover,
+.actividades button:focus-visible {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 26px rgb(0 0 0 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.35);
+  filter: brightness(1.1);
+}
+.actividades button:active { transform: translateY(-1px); }
+
+.actividades svg, #ficha-icono svg {
   width: 56px;
   height: 56px;
   fill: none;
@@ -115,6 +128,60 @@ h2 { font-size: 1.5rem; }
 .pilates  { background: linear-gradient(160deg, #7d5a9c, #573c73); }
 .aquagym  { background: linear-gradient(160deg, #1b788c, #125363); }
 .gimnasio { background: linear-gradient(160deg, #596275, #3b4251); }
+
+/* ---------- Ficha de la actividad (ventana) ---------- */
+#ficha {
+  width: min(520px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 18px;
+  background: var(--tarjeta);
+  color: var(--texto);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+}
+#ficha[open] { display: flex; flex-direction: column; }
+#ficha::backdrop { background: rgb(10 10 12 / 0.7); }
+html:has(#ficha[open]) { overflow: hidden; scrollbar-gutter: stable; } /* La página de detrás no se mueve */
+
+#ficha-cabecera { display: flex; align-items: center; gap: 0.9rem; padding: 1rem 1.25rem; color: #fff; }
+#ficha-cabecera h2 { flex: 1; font-size: 1.8rem; }
+#ficha-icono { display: flex; }
+
+#ficha-cerrar {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.28);
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+#ficha-cerrar:hover { background: rgb(0 0 0 / 0.5); }
+#ficha :focus-visible { outline-color: #fff; }
+
+.ficha-cuerpo { padding: 1.25rem; overflow-y: auto; }
+.ficha-cuerpo dl { margin: 1rem 0 1.5rem; }
+.ficha-cuerpo dt { font-weight: 600; }
+.ficha-cuerpo dd { margin: 0 0 0.7rem; color: var(--texto-suave); }
+.ficha-cuerpo h3 { margin: 0 0 0.75rem; font: 700 1.25rem/1.2 var(--titulos); }
+
+#ficha-clases { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+#ficha-clases li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background: var(--tarjeta-clara);
+  color: var(--texto-suave);
+}
+#ficha-clases strong { color: var(--texto); }
+#ficha-clases .btn:disabled { background: var(--borde); color: var(--texto-suave); opacity: 1; cursor: not-allowed; }
+#ficha-clases .ficha-aviso { justify-content: center; padding: 1.25rem 1rem; text-align: center; }
 
 /* ---------- Formulario y botones ---------- */
 form { display: grid; gap: 0.6rem; margin-top: 1.1rem; }
@@ -291,8 +358,11 @@ select:hover { border-color: var(--acento); }
   .container { padding: 1rem 1rem 3rem; }
   .card { padding: 1.25rem 0.9rem; }
   select { padding-inline: 0.3rem; } /* Para que quepan la actividad, la fecha y la hora */
-  .actividades li { padding: 1rem 0 0.8rem; font-size: 1rem; }
-  .actividades svg { width: 40px; height: 40px; }
+  .actividades { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .actividades button { grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: 0.6rem; padding: 0.75rem; }
+  .actividades svg, #ficha-icono svg { width: 40px; height: 40px; }
+  .ficha-cuerpo { padding: 1rem; }
+  #ficha-clases .btn { padding-inline: 0.9rem; }
   .item .row { width: 100%; }
 }
 
