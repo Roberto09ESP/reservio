@@ -16,7 +16,7 @@
     <section id="login-panel" class="card hidden">
       <h2>Inicia sesión</h2>
       <p>Necesitas tu cuenta de Google para consultar y gestionar tus reservas.</p>
-      <a class="btn" href="/api/auth/google">Entrar con Google</a>
+      <a class="btn" href="http://localhost:3000/api/auth/google">Entrar con Google</a>
     </section>
 
     <section id="app-panel" class="hidden">
@@ -24,21 +24,31 @@
         <h2>Nueva reserva</h2>
         <form id="reserva-form">
           <label for="clase-select">Clase</label>
-          <select id="clase-select" name="clase_id" required></select>
-
-          <label for="fecha-input">Fecha</label>
-          <input id="fecha-input" name="fecha" type="date" required />
+          <select id="clase-select" name="clase_id" required>
+            <option value="">Cargando clases…</option>
+          </select>
 
           <button type="submit" class="btn">Reservar</button>
         </form>
         <p id="feedback" class="feedback" role="status"></p>
       </div>
 
-      <div class="card">
+      <div class="card reservas">
         <div class="row">
           <h2>Mis reservas</h2>
           <button id="refresh-btn" type="button" class="btn secondary">Actualizar</button>
         </div>
+
+        <!-- Filtro: styles.css muestra unas reservas u otras según la opción marcada -->
+        <fieldset class="filtro" aria-label="Filtrar mis reservas">
+          <input type="radio" name="filtro" id="filtro-confirmadas" checked />
+          <label for="filtro-confirmadas">Confirmadas</label>
+          <input type="radio" name="filtro" id="filtro-canceladas" />
+          <label for="filtro-canceladas">Canceladas</label>
+          <input type="radio" name="filtro" id="filtro-todas" />
+          <label for="filtro-todas">Todas</label>
+        </fieldset>
+
         <ul id="reservas-list" class="list"></ul>
       </div>
     </section>

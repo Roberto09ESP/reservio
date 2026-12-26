@@ -9,6 +9,7 @@
 const express = require('express');
 const db = require('../db');
 const requiereAuth = require('../middleware/requiereAuth');
+const { enviarTelegram } = require('../src/services/telegram');
 
 const router = express.Router();
 
@@ -65,6 +66,32 @@ async function buscarProblema(id_usuario, id_clase, id_reserva = 0) {
   return null;
 }
 
+// Avisa por Telegram de una reserva creada o cancelada.
+// Se llama sin "await": el usuario recibe su respuesta sin esperar a Telegram.
+// El try/catch evita que un fallo al buscar los datos afecte a la reserva.
+async function avisarReserva(titulo, id_reserva) {
+  try {
+    const [filas] = await db.execute(`
+      SELECT u.nombre AS usuario, a.nombre AS actividad, c.fecha, c.hora_inicio
+      FROM reservas r
+      JOIN usuarios u ON u.id_usuario = r.id_usuario
+      JOIN clases c ON c.id_clase = r.id_clase
+      JOIN actividades a ON a.id_actividad = c.id_actividad
+      WHERE r.id_reserva = ?
+    `, [id_reserva]);
+    const datos = filas[0];
+
+    await enviarTelegram(
+      `${titulo}\n` +
+      `Cliente: ${datos.usuario}\n` +
+      `Clase: ${datos.actividad}\n` +
+      `Fecha: ${datos.fecha} a las ${datos.hora_inicio.slice(0, 5)}`
+    );
+  } catch (error) {
+    console.error('No se ha podido preparar el aviso:', error.message);
+  }
+}
+
 // GET /api/reservas -> lista de MIS reservas con usuario, clase y actividad
 router.get('/', async (req, res) => {
   const [reservas] = await db.execute(`
@@ -115,6 +142,8 @@ router.post('/', async (req, res) => {
     "INSERT INTO reservas (id_usuario, id_clase, fecha_reserva, estado) VALUES (?, ?, NOW(), 'confirmada')",
     [id_usuario, id_clase]
   );
+
+  avisarReserva('✅ Nueva reserva', resultado.insertId);
 
   res.status(201).json({ ok: true, data: { mensaje: 'Reserva creada', id_reserva: resultado.insertId } });
 });
@@ -173,6 +202,11 @@ router.put('/:id', async (req, res) => {
     [estado, id_clase, reserva.id_reserva]
   );
 
+  // Si estaba confirmada y ahora queda cancelada, también avisamos
+  if (reserva.estado === 'confirmada' && estado === 'cancelada') {
+    avisarReserva('❌ Reserva cancelada', reserva.id_reserva);
+  }
+
   res.json({ ok: true, data: { mensaje: 'Reserva modificada' } });
 });
 
@@ -194,6 +228,11 @@ router.delete('/:id', async (req, res) => {
   // Si es 0, la reserva no existe o es de otra persona (no decimos cuál de las dos).
   if (resultado.affectedRows === 0) {
     return res.status(404).json({ ok: false, error: 'La reserva no existe' });
+  }
+
+  // changedRows es 0 si ya estaba cancelada: así no avisamos dos veces
+  if (resultado.changedRows > 0) {
+    avisarReserva('❌ Reserva cancelada', req.params.id);
   }
 
   res.json({ ok: true, data: { mensaje: 'Reserva cancelada' } });

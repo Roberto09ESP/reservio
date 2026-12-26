@@ -2,11 +2,13 @@
 const loginPanel = document.getElementById('login-panel');
 const appPanel = document.getElementById('app-panel');
 const claseSelect = document.getElementById('clase-select');
-const fechaInput = document.getElementById('fecha-input');
 const reservaForm = document.getElementById('reserva-form');
 const reservasList = document.getElementById('reservas-list');
 const refreshBtn = document.getElementById('refresh-btn');
 const feedback = document.getElementById('feedback');
+
+// Dirección del back-end (la web está en el puerto 5500 y la API en el 3000)
+const API_URL = 'http://localhost:3000';
 
 function setFeedback(msg, isError = false) {
   feedback.textContent = msg;
@@ -14,13 +16,18 @@ function setFeedback(msg, isError = false) {
 }
 
 async function apiFetch(url, options = {}) {
-  const res = await fetch(url, {
-    credentials: 'include',
+  const res = await fetch(API_URL + url, {
+    credentials: 'include', // Envía la cookie de sesión aunque el puerto sea distinto
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options,
   });
   const data = await res.json().catch(() => ({}));
   return { res, data };
+}
+
+// Convierte "2026-12-31" y "10:00:00" en "31/12/2026 a las 10:00"
+function formatearFecha(fecha, hora) {
+  return `${fecha.split('-').reverse().join('/')} a las ${hora.slice(0, 5)}`;
 }
 
 function extractList(data, key) {
@@ -39,10 +46,17 @@ async function checkSession() {
     appPanel.classList.add('hidden');
     return null;
   }
-  authBox.innerHTML = `<span>${user.email || user.nombre || `ID ${user.id_usuario || user.id}`}</span> <a class="btn secondary" href="/api/auth/logout">Salir</a>`;
+  authBox.innerHTML = `<span>${user.email || user.nombre || `ID ${user.id_usuario || user.id}`}</span> <button id="logout-btn" type="button" class="btn secondary">Salir</button>`;
+  document.getElementById('logout-btn').addEventListener('click', logout);
   loginPanel.classList.add('hidden');
   appPanel.classList.remove('hidden');
   return user;
+}
+
+// Cierra la sesión. Tiene que ser POST, por eso es un botón y no un enlace.
+async function logout() {
+  await apiFetch('/api/auth/logout', { method: 'POST' });
+  await checkSession();
 }
 
 async function loadClases() {
@@ -57,12 +71,7 @@ async function loadClases() {
     return;
   }
   claseSelect.innerHTML = clases
-    .map((c) => {
-      const id = c.id_clase ?? c.id;
-      const nombre = c.nombre || c.titulo || `Clase #${id}`;
-      const extra = c.hora_inicio ? ` (${c.hora_inicio})` : '';
-      return `<option value="${id}">${nombre}${extra}</option>`;
-    })
+    .map((c) => `<option value="${c.id_clase}">${c.actividad} — ${formatearFecha(c.fecha, c.hora_inicio)}</option>`)
     .join('');
 }
 
@@ -86,12 +95,11 @@ async function loadReservas() {
       const id = r.id_reserva ?? r.id;
       const estado = r.estado || 'activa';
       const puedeCancelar = estado !== 'cancelada';
-      const fecha = r.fecha ? String(r.fecha).slice(0, 10) : '';
       return `
-        <li class="item">
+        <li class="item" data-estado="${estado}">
           <div>
-            <strong>${r.clase_nombre || r.nombre || `Clase #${r.clase_id ?? r.id_clase}`}</strong>
-            <div>${fecha} ${r.hora_inicio || ''}</div>
+            <strong>${r.actividad}</strong>
+            <div>${formatearFecha(r.fecha, r.hora_inicio)}</div>
           </div>
           <div class="row">
             <span class="badge">${estado}</span>
@@ -105,14 +113,15 @@ async function loadReservas() {
 reservaForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   setFeedback('');
-  const payload = {
-    id_clase: Number(claseSelect.value),
-    fecha: fechaInput.value,
-  };
+  // Solo enviamos la clase: cada clase ya tiene su propia fecha y hora
+  const payload = { id_clase: Number(claseSelect.value) };
+  // Bloqueamos el botón mientras responde el servidor, para evitar el doble clic
+  const boton = reservaForm.querySelector('button');
+  boton.disabled = true;
   const { res, data } = await apiFetch('/api/reservas', {
     method: 'POST',
     body: JSON.stringify(payload),
-  });
+  }).finally(() => { boton.disabled = false; });
   if (res.status === 401) {
     await checkSession();
     return;

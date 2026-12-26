@@ -7,13 +7,16 @@ const express = require('express');
 const cors = require('cors');
 const session = require('express-session');
 const passport = require('./config/google');
+const FRONTEND_URL = require('./config/frontend');
 
 const app = express();
 
 // Muestra el JSON con sangría de 2 espacios, para leerlo bien en el navegador
 app.set('json spaces', 2);
 
-app.use(cors());         // Permite que la web y la app móvil llamen a la API
+// CORS: solo nuestra web puede llamar a la API desde otro puerto.
+// credentials: true permite que el navegador envíe la cookie de sesión.
+app.use(cors({ origin: FRONTEND_URL, credentials: true }));
 app.use(express.json()); // Permite recibir datos en formato JSON
 
 // Sesión: el navegador guarda una cookie con un identificador y el servidor

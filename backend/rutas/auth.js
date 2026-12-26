@@ -3,6 +3,7 @@
 const express = require('express');
 const passport = require('../config/google');
 const requiereAuth = require('../middleware/requiereAuth');
+const FRONTEND_URL = require('../config/frontend');
 
 const router = express.Router();
 
@@ -15,9 +16,9 @@ router.get(
   '/google/callback',
   passport.authenticate('google', { failWithError: true }),
   // Si todo va bien, Passport ya ha guardado la sesión.
-  // De momento mostramos sus datos; más adelante iremos a la página principal.
+  // Devolvemos al usuario a la web, que está en otro puerto.
   (req, res) => {
-    res.redirect('/');
+    res.redirect(FRONTEND_URL);
   },
   // Si se rechaza el acceso (ha cancelado, está inactivo...), respondemos 401.
   // Los demás fallos pasan al control de errores de server.js.
