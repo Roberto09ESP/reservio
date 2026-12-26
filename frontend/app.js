@@ -171,24 +171,24 @@ const fichaClases = document.getElementById('ficha-clases');
 // Textos orientativos de cada actividad
 const INFO_ACTIVIDADES = {
   Boxeo: {
-    descripcion: 'Entrenamiento de boxeo sin contacto, con técnica y trabajo de saco.',
-    nivel: 'Todos los niveles. Intensidad alta.',
-    llevar: 'Guantes, vendas, toalla y agua.',
+    descripcion: 'Aprende los golpes básicos, a moverte y a defenderte, sin combates ni contacto entre compañeros. La clase combina calentamiento, técnica y trabajo de saco. Es una buena forma de ganar resistencia y descargar tensión.',
+    nivel: 'Apto para empezar desde cero. Es una clase intensa, pero puedes ir a tu ritmo.',
+    llevar: 'Guantes y vendas si tienes, zapatillas deportivas, toalla y agua.',
   },
   Pilates: {
-    descripcion: 'Ejercicios de control postural, abdomen y movilidad.',
-    nivel: 'Todos los niveles. Intensidad suave o media.',
-    llevar: 'Ropa cómoda, calcetines antideslizantes y agua.',
+    descripcion: 'Ejercicios lentos y controlados para fortalecer el abdomen y la espalda, mejorar la postura y ganar movilidad. Se trabaja sobre esterilla, prestando mucha atención a la respiración y a hacer bien cada movimiento.',
+    nivel: 'Apto para todos los niveles. Intensidad suave o media, sin saltos ni impacto.',
+    llevar: 'Ropa cómoda, calcetines antideslizantes, toalla y agua.',
   },
   Aquagym: {
-    descripcion: 'Ejercicio físico en la piscina, con poco impacto en las articulaciones.',
-    nivel: 'Todos los niveles. Intensidad media.',
-    llevar: 'Bañador, gorro, chanclas y toalla.',
+    descripcion: 'Ejercicio en la piscina al ritmo de la música. El agua ofrece resistencia para trabajar todo el cuerpo y, a la vez, reduce el impacto en las articulaciones. Es una clase amena para mantenerse en forma.',
+    nivel: 'Apto para todos los niveles. Intensidad media, que puedes adaptar a tu ritmo.',
+    llevar: 'Bañador, gorro, chanclas, toalla y agua para beber.',
   },
   Gimnasio: {
-    descripcion: 'Entrenamiento en la sala de musculación y cardio.',
-    nivel: 'Todos los niveles. Cada persona elige su intensidad.',
-    llevar: 'Ropa y zapatillas deportivas, toalla y agua.',
+    descripcion: 'Entrenamiento en la sala de musculación y cardio, con máquinas, pesas y zona para calentar y estirar. Puedes centrarte en ganar fuerza, mejorar la resistencia o combinar las dos cosas en la misma sesión.',
+    nivel: 'Apto para todos los niveles. Tú eliges los ejercicios, el peso y la intensidad.',
+    llevar: 'Ropa y zapatillas deportivas, toalla para las máquinas y agua.',
   },
 };
 
@@ -238,6 +238,7 @@ function abrirFicha(tarjeta) {
   document.getElementById('ficha-llevar').textContent = info.llevar;
   pintarClasesFicha(actividad);
   ficha.showModal(); // El navegador se encarga de cerrarla con ESC
+  ficha.querySelector('.ficha-cuerpo').scrollTop = 0; // Cada ficha empieza desde arriba
 }
 
 document.querySelectorAll('.actividades button').forEach((tarjeta) => {
