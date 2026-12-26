@@ -1,17 +1,62 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Reservio — Panel de reservas</title>
+  <!-- Icono de la pestaña: una pesa rusa dibujada en SVG, sin archivos externos -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23ff7a59'/%3E%3Cpath d='M14 18l-1-6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4l-1 6' fill='none' stroke='%23241713' stroke-width='3.5'/%3E%3Ccircle cx='20' cy='24' r='9' fill='%23241713'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <main class="container">
-    <header class="header">
-      <h1>Reservio</h1>
+  <header class="header">
+    <div class="header-in">
+      <h1>
+        <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="#ff7a59" />
+          <path d="M14 18l-1-6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4l-1 6" fill="none" stroke="#241713" stroke-width="3.5" />
+          <circle cx="20" cy="24" r="9" fill="#241713" />
+          <path d="M16 24l3 3 5-6" fill="none" stroke="#ff7a59" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Reservio
+      </h1>
       <div id="auth-box">Cargando sesión...</div>
-    </header>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Banner decorativo: dibujos SVG y degradados de styles.css, sin fotos externas -->
+    <ul class="actividades" aria-label="Actividades del gimnasio">
+      <li class="boxeo">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M15 32V17a10 10 0 0 1 10-10h3a10 10 0 0 1 10 10v6a11 11 0 0 1-4 9z" />
+          <path d="M15 25h-1a5 5 0 0 1-5-5v-1a4 4 0 0 1 8 0v1h9" />
+          <path d="M16 37h17v5H16z" />
+        </svg>
+        Boxeo
+      </li>
+      <li class="pilates">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="11" cy="11" r="4" />
+          <path d="M14 19l8 16 20-19M16 23l17-2M6 42h36" />
+        </svg>
+        Pilates
+      </li>
+      <li class="aquagym">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="13" r="5" />
+          <path d="M9 11l9 12h12l9-12" />
+          <path d="M5 32c4-4 8-4 12.7 0s8 4 12.7 0 8-4 12.6 0M5 41c4-4 8-4 12.7 0s8 4 12.7 0 8-4 12.6 0" />
+        </svg>
+        Aquagym
+      </li>
+      <li class="gimnasio">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M17 24h14M12 12h5v24h-5zM31 12h5v24h-5zM7 18v12M41 18v12" />
+        </svg>
+        Gimnasio
+      </li>
+    </ul>
 
     <section id="login-panel" class="card hidden">
       <h2>Inicia sesión</h2>
@@ -20,10 +65,10 @@
     </section>
 
     <section id="app-panel" class="hidden">
-      <div class="card">
+      <div class="card destacada">
         <h2>Nueva reserva</h2>
         <form id="reserva-form">
-          <label for="clase-select">Clase</label>
+          <label for="clase-select">Elige clase, día y hora</label>
           <select id="clase-select" name="clase_id" required>
             <option value="">Cargando clases…</option>
           </select>
