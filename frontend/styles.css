@@ -26,6 +26,8 @@
 
 * { box-sizing: border-box; }
 
+html { scroll-behavior: smooth; } /* Los enlaces de sección se desplazan con suavidad */
+
 body {
   margin: 0;
   background: var(--fondo);
@@ -35,7 +37,6 @@ body {
 
 h1, h2, p { margin: 0; }
 h1, h2 { font-family: var(--titulos); font-weight: 700; line-height: 1.15; }
-h1 { display: flex; align-items: center; gap: 0.7rem; font-size: 1.9rem; }
 h2 { font-size: 1.5rem; }
 
 /* app.js pone y quita esta clase para mostrar cada panel */
@@ -49,21 +50,39 @@ h2 { font-size: 1.5rem; }
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.75rem 2rem;
-  max-width: 760px;
+  gap: 0.5rem 2rem;
+  max-width: 1000px;
   margin: 0 auto;
-  padding: 1rem 1.25rem;
+  padding: 0.9rem 1.25rem;
 }
 
-.logo { width: 42px; height: 42px; }
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--texto);
+  font: 700 1.6rem/1.15 var(--titulos);
+  text-decoration: none;
+}
+.logo { width: 38px; height: 38px; }
+
+.menu { display: flex; gap: 1.5rem; margin-right: auto; }
+.menu a { padding: 0.6rem 0; color: var(--texto-suave); text-decoration: none; }
+.menu a:hover { color: var(--texto); text-decoration: underline; text-underline-offset: 0.4em; }
+/* "Mis reservas" solo aparece en el menú con la sesión iniciada */
+body:has(#app-panel.hidden) .con-sesion { display: none; }
 
 #auth-box { display: flex; align-items: center; gap: 1.25rem; color: var(--texto-suave); }
 #auth-box span { min-width: 0; overflow-wrap: anywhere; } /* Un email largo no rompe la página */
 
 /* ---------- Estructura ---------- */
-.container { max-width: 760px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
+.container { max-width: 1000px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
 
-#app-panel { display: grid; gap: 1.5rem; }
+/* Formulario a la izquierda y reservas a la derecha. En pantallas pequeñas, en una columna */
+#app-panel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; gap: 1.5rem; }
+
+.titulo-seccion { margin: 2.75rem 0 1rem; }
+#actividades, #reservar, #mis-reservas { scroll-margin-top: 1.25rem; }
 
 .row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
 
@@ -82,12 +101,80 @@ h2 { font-size: 1.5rem; }
 #login-panel h2 { font-size: 1.9rem; }
 #login-panel p { max-width: 25rem; margin: 0.6rem auto 1.75rem; color: var(--texto-suave); }
 
+/* ---------- Presentación (hero) ---------- */
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+  padding: 2.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  background: linear-gradient(120deg, var(--tarjeta) 35%, #57342c);
+  box-shadow: var(--sombra);
+}
+.hero h1 { max-width: 13em; font-size: clamp(2.1rem, 5vw, 3.1rem); line-height: 1.05; text-wrap: balance; }
+.hero .subtitulo { max-width: 31rem; margin: 0.9rem 0 1.5rem; color: var(--texto-suave); font-size: 1.1rem; }
+.hero svg {
+  flex: none;
+  width: 250px;
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform: rotate(-14deg);
+}
+.etiqueta {
+  width: fit-content;
+  margin-bottom: 0.9rem;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 999px;
+  color: var(--acento-claro);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* ---------- Los 3 pasos ---------- */
+.pasos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+.pasos li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  padding: 1.1rem;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: var(--tarjeta);
+  counter-increment: paso;
+}
+.pasos li::before {
+  content: counter(paso);
+  width: 2rem;
+  border-radius: 50%;
+  background: var(--acento);
+  color: var(--sobre-acento);
+  font: 700 1.1rem/2rem var(--titulos);
+  text-align: center;
+}
+.pasos h2 { font-size: 1.2rem; }
+.pasos p { grid-column: 2; color: var(--texto-suave); font-size: 0.95rem; }
+
 /* ---------- Tarjetas de actividades ---------- */
 .actividades {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.75rem;
-  margin: 0 0 1.5rem;
+  margin: 0 0 2.75rem;
   padding: 0;
   list-style: none;
 }
@@ -351,14 +438,41 @@ select:hover { border-color: var(--acento); }
   content: "No tienes reservas canceladas.";
 }
 
+/* ---------- Pie de página ---------- */
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  width: min(960px, 100% - 2rem);
+  margin: 0 auto;
+  padding: 1.5rem 0 2rem;
+  border-top: 1px solid var(--borde);
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+/* ---------- Tableta ---------- */
+@media (max-width: 820px) {
+  .menu { order: 1; width: 100%; } /* Los enlaces pasan a la segunda fila */
+  #app-panel { grid-template-columns: minmax(0, 1fr); }
+  .hero svg { width: 170px; }
+}
+
 /* ---------- Móvil ---------- */
 @media (max-width: 560px) {
-  .header-in { padding: 0.9rem 1rem; }
-  #auth-box { width: 100%; justify-content: space-between; }
+  .header-in { padding: 0.9rem 1rem 0.4rem; }
+  #auth-box:has(button) { width: 100%; justify-content: space-between; }
+  .hero { padding: 1.5rem 1.1rem; }
+  .hero svg { display: none; }
+  .hero .btn { width: 100%; min-height: 52px; }
+  .pasos { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .pasos li { padding: 0.9rem; }
+  .titulo-seccion { margin-top: 2rem; }
   .container { padding: 1rem 1rem 3rem; }
   .card { padding: 1.25rem 0.9rem; }
   select { padding-inline: 0.3rem; } /* Para que quepan la actividad, la fecha y la hora */
-  .actividades { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .actividades { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 2rem; }
   .actividades button { grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: 0.6rem; padding: 0.75rem; }
   .actividades svg, #ficha-icono svg { width: 40px; height: 40px; }
   .ficha-cuerpo { padding: 1rem; }
@@ -367,5 +481,5 @@ select:hover { border-color: var(--acento); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  * { transition: none !important; scroll-behavior: auto !important; }
 }

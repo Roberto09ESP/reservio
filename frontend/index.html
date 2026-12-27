@@ -11,7 +11,7 @@
 <body>
   <header class="header">
     <div class="header-in">
-      <h1>
+      <a class="marca" href="/">
         <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
           <rect width="40" height="40" rx="10" fill="#ff7a59" />
           <path d="M14 18l-1-6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4l-1 6" fill="none" stroke="#241713" stroke-width="3.5" />
@@ -19,12 +19,51 @@
           <path d="M16 24l3 3 5-6" fill="none" stroke="#ff7a59" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         Reservio
-      </h1>
+      </a>
+      <nav class="menu" aria-label="Secciones">
+        <a href="#actividades">Actividades</a>
+        <a href="#reservar">Reservar</a>
+        <a class="con-sesion" href="#mis-reservas">Mis reservas</a>
+      </nav>
       <div id="auth-box">Cargando sesión...</div>
     </div>
   </header>
 
   <main class="container">
+    <!-- Presentación: el botón baja hasta el panel de reservas -->
+    <section class="hero">
+      <div>
+        <p class="etiqueta">Clases y sala de gimnasio</p>
+        <h1>Tu próxima clase empieza aquí</h1>
+        <p class="subtitulo">Boxeo, pilates, aquagym y gimnasio. Consulta las plazas libres y reserva tu sitio.</p>
+        <a class="btn" href="#reservar">Reservar una clase</a>
+      </div>
+      <svg viewBox="0 0 120 80" aria-hidden="true">
+        <path d="M4 40h8M108 40h8M38 40h44" />
+        <rect x="12" y="26" width="9" height="28" rx="3" />
+        <rect x="24" y="12" width="14" height="56" rx="4" />
+        <rect x="82" y="12" width="14" height="56" rx="4" />
+        <rect x="99" y="26" width="9" height="28" rx="3" />
+      </svg>
+    </section>
+
+    <!-- Cómo funciona. Los números los pone styles.css -->
+    <ol class="pasos" aria-label="Cómo funciona">
+      <li>
+        <h2>Elige</h2>
+        <p>Abre una actividad y mira sus próximas clases.</p>
+      </li>
+      <li>
+        <h2>Reserva</h2>
+        <p>Selecciona el día y la hora, y pulsa Reservar.</p>
+      </li>
+      <li>
+        <h2>Confirma o cancela</h2>
+        <p>Queda confirmada al momento. Si la cancelas, avisamos al gimnasio.</p>
+      </li>
+    </ol>
+
+    <h2 id="actividades" class="titulo-seccion">Actividades</h2>
     <!-- Tarjetas de actividades: al pulsar una, app.js abre su ficha (el <dialog> del final) -->
     <ul class="actividades" aria-label="Actividades del gimnasio">
       <li>
@@ -66,46 +105,54 @@
       </li>
     </ul>
 
-    <section id="login-panel" class="card hidden">
-      <h2>Inicia sesión</h2>
-      <p>Necesitas tu cuenta de Google para consultar y gestionar tus reservas.</p>
-      <a class="btn" href="http://localhost:3000/api/auth/google">Entrar con Google</a>
-    </section>
+    <!-- Destino de los enlaces "Reservar": dentro se ve un panel u otro según la sesión -->
+    <div id="reservar">
+      <section id="login-panel" class="card hidden">
+        <h2>Inicia sesión</h2>
+        <p>Necesitas tu cuenta de Google para consultar y gestionar tus reservas.</p>
+        <a class="btn" href="http://localhost:3000/api/auth/google">Entrar con Google</a>
+      </section>
 
-    <section id="app-panel" class="hidden">
-      <div class="card destacada">
-        <h2>Nueva reserva</h2>
-        <form id="reserva-form">
-          <label for="clase-select">Elige clase, día y hora</label>
-          <select id="clase-select" name="clase_id" required>
-            <option value="">Cargando clases…</option>
-          </select>
+      <section id="app-panel" class="hidden">
+        <div class="card destacada">
+          <h2>Nueva reserva</h2>
+          <form id="reserva-form">
+            <label for="clase-select">Elige clase, día y hora</label>
+            <select id="clase-select" name="clase_id" required>
+              <option value="">Cargando clases…</option>
+            </select>
 
-          <button type="submit" class="btn">Reservar</button>
-        </form>
-        <p id="feedback" class="feedback" role="status"></p>
-      </div>
-
-      <div class="card reservas">
-        <div class="row">
-          <h2>Mis reservas</h2>
-          <button id="refresh-btn" type="button" class="btn secondary">Actualizar</button>
+            <button type="submit" class="btn">Reservar</button>
+          </form>
+          <p id="feedback" class="feedback" role="status"></p>
         </div>
 
-        <!-- Filtro: styles.css muestra unas reservas u otras según la opción marcada -->
-        <fieldset class="filtro" aria-label="Filtrar mis reservas">
-          <input type="radio" name="filtro" id="filtro-confirmadas" checked />
-          <label for="filtro-confirmadas">Confirmadas</label>
-          <input type="radio" name="filtro" id="filtro-canceladas" />
-          <label for="filtro-canceladas">Canceladas</label>
-          <input type="radio" name="filtro" id="filtro-todas" />
-          <label for="filtro-todas">Todas</label>
-        </fieldset>
+        <div id="mis-reservas" class="card reservas">
+          <div class="row">
+            <h2>Mis reservas</h2>
+            <button id="refresh-btn" type="button" class="btn secondary">Actualizar</button>
+          </div>
 
-        <ul id="reservas-list" class="list"></ul>
-      </div>
-    </section>
+          <!-- Filtro: styles.css muestra unas reservas u otras según la opción marcada -->
+          <fieldset class="filtro" aria-label="Filtrar mis reservas">
+            <input type="radio" name="filtro" id="filtro-confirmadas" checked />
+            <label for="filtro-confirmadas">Confirmadas</label>
+            <input type="radio" name="filtro" id="filtro-canceladas" />
+            <label for="filtro-canceladas">Canceladas</label>
+            <input type="radio" name="filtro" id="filtro-todas" />
+            <label for="filtro-todas">Todas</label>
+          </fieldset>
+
+          <ul id="reservas-list" class="list"></ul>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <footer class="pie">
+    <p>Reservio, reservas de clases de gimnasio</p>
+    <p>Proyecto Intermodular · 2.º SMR</p>
+  </footer>
 
   <!-- Ficha de una actividad. <dialog> es una ventana del propio navegador: ya se cierra con ESC -->
   <dialog id="ficha" aria-labelledby="ficha-titulo">
