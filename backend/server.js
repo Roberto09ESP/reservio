@@ -14,7 +14,7 @@ const app = express();
 // Muestra el JSON con sangría de 2 espacios, para leerlo bien en el navegador
 app.set('json spaces', 2);
 
-// CORS: solo nuestra web puede llamar a la API desde otro puerto.
+// CORS: solo se aceptan llamadas a la API desde la dirección de nuestra web.
 // credentials: true permite que el navegador envíe la cookie de sesión.
 app.use(cors({ origin: FRONTEND_URL, credentials: true }));
 app.use(express.json()); // Permite recibir datos en formato JSON

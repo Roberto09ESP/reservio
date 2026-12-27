@@ -16,7 +16,7 @@ router.get(
   '/google/callback',
   passport.authenticate('google', { failWithError: true }),
   // Si todo va bien, Passport ya ha guardado la sesión.
-  // Devolvemos al usuario a la web, que está en otro puerto.
+  // Devolvemos al usuario a la web.
   (req, res) => {
     res.redirect(FRONTEND_URL);
   },
