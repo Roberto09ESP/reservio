@@ -9,149 +9,323 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <!-- Dibujos de las actividades. Se definen una vez y se reutilizan con <use> -->
+  <svg class="hidden">
+    <symbol id="icono-boxeo" viewBox="0 0 48 48">
+      <path d="M15 32V17a10 10 0 0 1 10-10h3a10 10 0 0 1 10 10v6a11 11 0 0 1-4 9z" />
+      <path d="M15 25h-1a5 5 0 0 1-5-5v-1a4 4 0 0 1 8 0v1h9" />
+      <path d="M16 37h17v5H16z" />
+    </symbol>
+    <symbol id="icono-pilates" viewBox="0 0 48 48">
+      <circle cx="11" cy="11" r="4" />
+      <path d="M14 19l8 16 20-19M16 23l17-2M6 42h36" />
+    </symbol>
+    <symbol id="icono-aquagym" viewBox="0 0 48 48">
+      <circle cx="24" cy="13" r="5" />
+      <path d="M9 11l9 12h12l9-12" />
+      <path d="M5 32c4-4 8-4 12.7 0s8 4 12.7 0 8-4 12.6 0M5 41c4-4 8-4 12.7 0s8 4 12.7 0 8-4 12.6 0" />
+    </symbol>
+    <symbol id="icono-gimnasio" viewBox="0 0 48 48">
+      <path d="M17 24h14M12 12h5v24h-5zM31 12h5v24h-5zM7 18v12M41 18v12" />
+    </symbol>
+  </svg>
+
   <header class="header">
-    <div class="header-in">
-      <a class="marca" href="/">
-        <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
-          <rect width="40" height="40" rx="10" fill="#ff7a59" />
-          <path d="M14 18l-1-6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4l-1 6" fill="none" stroke="#241713" stroke-width="3.5" />
-          <circle cx="20" cy="24" r="9" fill="#241713" />
-          <path d="M16 24l3 3 5-6" fill="none" stroke="#ff7a59" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        Reservio
-      </a>
-      <nav class="menu" aria-label="Secciones">
-        <a href="#actividades">Actividades</a>
-        <a href="#reservar">Reservar</a>
-        <a class="con-sesion" href="#mis-reservas">Mis reservas</a>
-      </nav>
-      <div id="auth-box">Cargando sesión...</div>
-    </div>
+    <a class="marca" href="/">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="#ff7a59" />
+        <path d="M14 18l-1-6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4l-1 6" fill="none" stroke="#241713" stroke-width="3.5" />
+        <circle cx="20" cy="24" r="9" fill="#241713" />
+        <path d="M16 24l3 3 5-6" fill="none" stroke="#ff7a59" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Reservio
+    </a>
+    <nav class="menu" aria-label="Secciones">
+      <a href="#inicio">Inicio</a>
+      <a href="#actividades">Actividades y reservas</a>
+      <a href="#horarios">Horarios</a>
+    </nav>
+    <div id="auth-box">Cargando sesión...</div>
+    <!-- styles.css solo lo muestra cuando no hay sesión -->
+    <a class="btn entrar" href="http://localhost:3000/api/auth/google">Entrar con Google</a>
   </header>
 
-  <main class="container">
-    <!-- Presentación: el botón baja hasta el panel de reservas -->
-    <section class="hero">
-      <div>
-        <p class="etiqueta">Clases y sala de gimnasio</p>
+  <main>
+    <!-- Cada <section> de main es una vista. styles.css muestra solo la del enlace pulsado -->
+
+    <!-- 1. Inicio -->
+    <section id="inicio">
+      <div class="hero">
         <h1>Tu próxima clase empieza aquí</h1>
         <p class="subtitulo">Boxeo, pilates, aquagym y gimnasio. Consulta las plazas libres y reserva tu sitio.</p>
-        <a class="btn" href="#reservar">Reservar una clase</a>
+        <div class="acciones">
+          <a class="btn" href="#reservar">Reservar una clase</a>
+          <a class="btn secondary" href="#actividades">Ver actividades</a>
+        </div>
+        <ul class="datos">
+          <li><strong>4 actividades</strong> para todos los niveles</li>
+          <li><strong>Al instante</strong> confirmas tu plaza</li>
+          <li><strong>Gratis</strong> si necesitas cancelar</li>
+        </ul>
       </div>
-      <svg viewBox="0 0 120 80" aria-hidden="true">
-        <path d="M4 40h8M108 40h8M38 40h44" />
-        <rect x="12" y="26" width="9" height="28" rx="3" />
-        <rect x="24" y="12" width="14" height="56" rx="4" />
-        <rect x="82" y="12" width="14" height="56" rx="4" />
-        <rect x="99" y="26" width="9" height="28" rx="3" />
-      </svg>
+
+      <!-- Cómo funciona. Las tarjetas se montan sobre el borde de la foto. Los números los pone styles.css -->
+      <ol class="pasos" aria-label="Cómo funciona">
+        <li class="card"><strong>Elige</strong> Descubre las actividades y mira sus plazas libres.</li>
+        <li class="card"><strong>Reserva</strong> Selecciona el día y la hora, y pulsa Reservar.</li>
+        <li class="card"><strong>Confirma o cancela</strong> Es al momento. Si cancelas, avisamos al gimnasio.</li>
+      </ol>
+
+      <nav class="apartado accesos" aria-label="Accesos rápidos">
+        <a class="card" href="#actividades">
+          <h2>Actividades y reservas</h2>
+          Conoce cada actividad, mira las plazas libres y gestiona tus reservas.
+          <span class="enlace">Ver actividades</span>
+        </a>
+        <a class="card" href="#horarios">
+          <h2>Horarios</h2>
+          Consulta la semana completa, de lunes a sábado, por la mañana y por la tarde.
+          <span class="enlace">Ver horarios</span>
+        </a>
+      </nav>
     </section>
 
-    <!-- Cómo funciona. Los números los pone styles.css -->
-    <ol class="pasos" aria-label="Cómo funciona">
-      <li>
-        <h2>Elige</h2>
-        <p>Abre una actividad y mira sus próximas clases.</p>
-      </li>
-      <li>
-        <h2>Reserva</h2>
-        <p>Selecciona el día y la hora, y pulsa Reservar.</p>
-      </li>
-      <li>
-        <h2>Confirma o cancela</h2>
-        <p>Queda confirmada al momento. Si la cancelas, avisamos al gimnasio.</p>
-      </li>
-    </ol>
+    <!-- 2. Actividades y reservas -->
+    <section id="clases">
+      <div class="apartado" id="actividades">
+        <h2>Actividades</h2>
+        <p class="subtitulo">Pulsa una para ver en qué consiste, cuánto dura y qué llevar.</p>
+        <!-- app.js abre la ficha (el <dialog> del final) con cualquier botón dentro de "actividades".
+             data-vista decide qué parte se ve: "info" o "reservas" -->
+        <ul class="actividades tarjetas" data-vista="info">
+          <li>
+            <button type="button" class="boxeo" data-actividad="Boxeo" aria-haspopup="dialog">
+              <svg class="icono" aria-hidden="true"><use href="#icono-boxeo" /></svg>
+              <strong>Boxeo</strong>
+              <span class="etiqueta">Intensidad alta</span>
+              <span class="etiqueta">60 min</span>
+              <span class="enlace">Ver detalles</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="pilates" data-actividad="Pilates" aria-haspopup="dialog">
+              <svg class="icono" aria-hidden="true"><use href="#icono-pilates" /></svg>
+              <strong>Pilates</strong>
+              <span class="etiqueta">Intensidad suave</span>
+              <span class="etiqueta">60 min</span>
+              <span class="enlace">Ver detalles</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="aquagym" data-actividad="Aquagym" aria-haspopup="dialog">
+              <svg class="icono" aria-hidden="true"><use href="#icono-aquagym" /></svg>
+              <strong>Aquagym</strong>
+              <span class="etiqueta">Intensidad media</span>
+              <span class="etiqueta">60 min</span>
+              <span class="enlace">Ver detalles</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="gimnasio" data-actividad="Gimnasio" aria-haspopup="dialog">
+              <svg class="icono" aria-hidden="true"><use href="#icono-gimnasio" /></svg>
+              <strong>Gimnasio</strong>
+              <span class="etiqueta">A tu ritmo</span>
+              <span class="etiqueta">90 min</span>
+              <span class="enlace">Ver detalles</span>
+            </button>
+          </li>
+        </ul>
+      </div>
 
-    <h2 id="actividades" class="titulo-seccion">Actividades</h2>
-    <!-- Tarjetas de actividades: al pulsar una, app.js abre su ficha (el <dialog> del final) -->
-    <ul class="actividades" aria-label="Actividades del gimnasio">
-      <li>
-        <button type="button" class="boxeo" data-actividad="Boxeo" aria-haspopup="dialog">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <path d="M15 32V17a10 10 0 0 1 10-10h3a10 10 0 0 1 10 10v6a11 11 0 0 1-4 9z" />
-            <path d="M15 25h-1a5 5 0 0 1-5-5v-1a4 4 0 0 1 8 0v1h9" />
-            <path d="M16 37h17v5H16z" />
-          </svg>
-          Boxeo
-        </button>
-      </li>
-      <li>
-        <button type="button" class="pilates" data-actividad="Pilates" aria-haspopup="dialog">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <circle cx="11" cy="11" r="4" />
-            <path d="M14 19l8 16 20-19M16 23l17-2M6 42h36" />
-          </svg>
-          Pilates
-        </button>
-      </li>
-      <li>
-        <button type="button" class="aquagym" data-actividad="Aquagym" aria-haspopup="dialog">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <circle cx="24" cy="13" r="5" />
-            <path d="M9 11l9 12h12l9-12" />
-            <path d="M5 32c4-4 8-4 12.7 0s8 4 12.7 0 8-4 12.6 0M5 41c4-4 8-4 12.7 0s8 4 12.7 0 8-4 12.6 0" />
-          </svg>
-          Aquagym
-        </button>
-      </li>
-      <li>
-        <button type="button" class="gimnasio" data-actividad="Gimnasio" aria-haspopup="dialog">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <path d="M17 24h14M12 12h5v24h-5zM31 12h5v24h-5zM7 18v12M41 18v12" />
-          </svg>
-          Gimnasio
-        </button>
-      </li>
-    </ul>
+      <section id="reservar" class="apartado">
+        <h2>Reservas y plazas</h2>
+        <p class="subtitulo">Consulta la capacidad, reserva una clase y gestiona las que ya tienes.</p>
 
-    <!-- Destino de los enlaces "Reservar": dentro se ve un panel u otro según la sesión -->
-    <div id="reservar">
-      <section id="login-panel" class="card hidden">
-        <h2>Inicia sesión</h2>
-        <p>Necesitas tu cuenta de Google para consultar y gestionar tus reservas.</p>
-        <a class="btn" href="http://localhost:3000/api/auth/google">Entrar con Google</a>
-      </section>
+        <ul class="actividades plazas" data-vista="reservas" aria-label="Plazas de cada actividad">
+          <li>
+            <button type="button" class="boxeo" data-actividad="Boxeo" aria-haspopup="dialog">
+              <svg class="icono" aria-hidden="true"><use href="#icono-boxeo" /></svg>
+              <span><strong>Boxeo</strong> Hasta 15 plazas</span>
+              <span class="enlace">Ver plazas libres</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="pilates" data-actividad="Pilates" aria-haspopup="dialog">
+              <svg class="icono" aria-hidden="true"><use href="#icono-pilates" /></svg>
+              <span><strong>Pilates</strong> Hasta 12 plazas</span>
+              <span class="enlace">Ver plazas libres</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="aquagym" data-actividad="Aquagym" aria-haspopup="dialog">
+              <svg class="icono" aria-hidden="true"><use href="#icono-aquagym" /></svg>
+              <span><strong>Aquagym</strong> Hasta 20 plazas</span>
+              <span class="enlace">Ver plazas libres</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="gimnasio" data-actividad="Gimnasio" aria-haspopup="dialog">
+              <svg class="icono" aria-hidden="true"><use href="#icono-gimnasio" /></svg>
+              <span><strong>Gimnasio</strong> Hasta 25 plazas</span>
+              <span class="enlace">Ver plazas libres</span>
+            </button>
+          </li>
+        </ul>
 
-      <section id="app-panel" class="hidden">
-        <div class="card destacada">
-          <h2>Nueva reserva</h2>
-          <form id="reserva-form">
-            <label for="clase-select">Elige clase, día y hora</label>
-            <select id="clase-select" name="clase_id" required>
-              <option value="">Cargando clases…</option>
-            </select>
-
-            <button type="submit" class="btn">Reservar</button>
-          </form>
-          <p id="feedback" class="feedback" role="status"></p>
+        <div id="login-panel" class="card hidden">
+          <h3>Inicia sesión</h3>
+          <p>Necesitas tu cuenta de Google para consultar y gestionar tus reservas.</p>
+          <a class="btn" href="http://localhost:3000/api/auth/google">Entrar con Google</a>
         </div>
 
-        <div id="mis-reservas" class="card reservas">
-          <div class="row">
-            <h2>Mis reservas</h2>
-            <button id="refresh-btn" type="button" class="btn secondary">Actualizar</button>
+        <!-- Panel: a la izquierda se reserva y a la derecha están los resultados -->
+        <div id="app-panel" class="card hidden">
+          <div class="nueva">
+            <h3>Nueva reserva</h3>
+            <form id="reserva-form">
+              <label for="clase-select">Clase, día y hora</label>
+              <select id="clase-select" name="clase_id" required>
+                <option value="">Cargando clases…</option>
+              </select>
+
+              <button type="submit" class="btn">Reservar</button>
+            </form>
+            <p id="feedback" class="feedback" role="status"></p>
           </div>
 
-          <!-- Filtro: styles.css muestra unas reservas u otras según la opción marcada -->
-          <fieldset class="filtro" aria-label="Filtrar mis reservas">
-            <input type="radio" name="filtro" id="filtro-confirmadas" checked />
-            <label for="filtro-confirmadas">Confirmadas</label>
-            <input type="radio" name="filtro" id="filtro-canceladas" />
-            <label for="filtro-canceladas">Canceladas</label>
-            <input type="radio" name="filtro" id="filtro-todas" />
-            <label for="filtro-todas">Todas</label>
-          </fieldset>
+          <div class="reservas">
+            <div class="row">
+              <h3>Mis reservas</h3>
+              <button id="refresh-btn" type="button" class="btn secondary">Actualizar</button>
+            </div>
 
-          <ul id="reservas-list" class="list"></ul>
+            <!-- Filtro: styles.css muestra unas reservas u otras según la opción marcada -->
+            <fieldset class="filtro" aria-label="Filtrar mis reservas">
+              <input type="radio" name="filtro" id="filtro-confirmadas" checked />
+              <label for="filtro-confirmadas">Confirmadas</label>
+              <input type="radio" name="filtro" id="filtro-canceladas" />
+              <label for="filtro-canceladas">Canceladas</label>
+              <input type="radio" name="filtro" id="filtro-todas" />
+              <label for="filtro-todas">Todas</label>
+            </fieldset>
+
+            <ul id="reservas-list" class="list"></ul>
+          </div>
         </div>
       </section>
-    </div>
+    </section>
+
+    <!-- 3. Horarios -->
+    <section id="horarios" class="apartado">
+      <h2>Horarios</h2>
+      <p class="subtitulo">Semana tipo. Las fechas concretas y sus plazas libres están en Actividades y reservas.</p>
+
+      <div class="leyenda">
+        <ul aria-label="Colores e intensidad de cada actividad">
+          <li class="boxeo"><strong>Boxeo</strong> Intensidad alta</li>
+          <li class="pilates"><strong>Pilates</strong> Intensidad baja</li>
+          <li class="aquagym"><strong>Aquagym</strong> Intensidad media</li>
+          <li class="gimnasio"><strong>Gimnasio</strong> Intensidad media</li>
+        </ul>
+        <a class="btn secondary" href="#reservar">Reservar una clase</a>
+      </div>
+
+      <!-- Si no cabe, se desliza de lado. tabindex permite moverlo con el teclado -->
+      <div class="card semana" role="region" aria-label="Horario semanal" tabindex="0">
+        <div class="dia">
+          <h3>Lunes</h3>
+          <h4>Mañana · 8:00–13:00</h4>
+          <ul>
+            <li class="boxeo"><time>10:00</time> 60 min <strong>Boxeo</strong> Sala A <span class="etiqueta">Intensidad alta</span></li>
+            <li class="aquagym"><time>11:00</time> 60 min <strong>Aquagym</strong> Piscina <span class="etiqueta">Intensidad media</span></li>
+          </ul>
+          <h4>Tarde · 16:00–21:00</h4>
+          <ul>
+            <li class="pilates"><time>17:00</time> 60 min <strong>Pilates</strong> Sala B <span class="etiqueta">Intensidad baja</span></li>
+            <li class="boxeo"><time>19:00</time> 60 min <strong>Boxeo</strong> Sala A <span class="etiqueta">Intensidad alta</span></li>
+          </ul>
+        </div>
+        <div class="dia">
+          <h3>Martes</h3>
+          <h4>Mañana · 8:00–13:00</h4>
+          <ul>
+            <li class="pilates"><time>09:00</time> 60 min <strong>Pilates</strong> Sala B <span class="etiqueta">Intensidad baja</span></li>
+            <li class="gimnasio"><time>10:30</time> 90 min <strong>Gimnasio</strong> Sala de musculación <span class="etiqueta">Intensidad media</span></li>
+          </ul>
+          <h4>Tarde · 16:00–21:00</h4>
+          <ul>
+            <li class="gimnasio"><time>17:30</time> 90 min <strong>Gimnasio</strong> Sala de musculación <span class="etiqueta">Intensidad media</span></li>
+            <li class="pilates"><time>18:00</time> 60 min <strong>Pilates</strong> Sala B <span class="etiqueta">Intensidad baja</span></li>
+          </ul>
+        </div>
+        <div class="dia">
+          <h3>Miércoles</h3>
+          <h4>Mañana · 8:00–13:00</h4>
+          <ul>
+            <li class="boxeo"><time>10:00</time> 60 min <strong>Boxeo</strong> Sala A <span class="etiqueta">Intensidad alta</span></li>
+            <li class="aquagym"><time>11:00</time> 60 min <strong>Aquagym</strong> Piscina <span class="etiqueta">Intensidad media</span></li>
+          </ul>
+          <h4>Tarde · 16:00–21:00</h4>
+          <ul>
+            <li class="pilates"><time>18:00</time> 60 min <strong>Pilates</strong> Sala B <span class="etiqueta">Intensidad baja</span></li>
+            <li class="boxeo"><time>19:30</time> 60 min <strong>Boxeo</strong> Sala A <span class="etiqueta">Intensidad alta</span></li>
+          </ul>
+        </div>
+        <div class="dia">
+          <h3>Jueves</h3>
+          <h4>Mañana · 8:00–13:00</h4>
+          <ul>
+            <li class="pilates"><time>09:00</time> 60 min <strong>Pilates</strong> Sala B <span class="etiqueta">Intensidad baja</span></li>
+            <li class="aquagym"><time>11:00</time> 60 min <strong>Aquagym</strong> Piscina <span class="etiqueta">Intensidad media</span></li>
+          </ul>
+          <h4>Tarde · 16:00–21:00</h4>
+          <ul>
+            <li class="gimnasio"><time>17:30</time> 90 min <strong>Gimnasio</strong> Sala de musculación <span class="etiqueta">Intensidad media</span></li>
+            <li class="aquagym"><time>19:00</time> 60 min <strong>Aquagym</strong> Piscina <span class="etiqueta">Intensidad media</span></li>
+          </ul>
+        </div>
+        <div class="dia">
+          <h3>Viernes</h3>
+          <h4>Mañana · 8:00–13:00</h4>
+          <ul>
+            <li class="boxeo"><time>10:00</time> 60 min <strong>Boxeo</strong> Sala A <span class="etiqueta">Intensidad alta</span></li>
+            <li class="aquagym"><time>11:00</time> 60 min <strong>Aquagym</strong> Piscina <span class="etiqueta">Intensidad media</span></li>
+          </ul>
+          <h4>Tarde · 16:00–21:00</h4>
+          <ul>
+            <li class="gimnasio"><time>17:30</time> 90 min <strong>Gimnasio</strong> Sala de musculación <span class="etiqueta">Intensidad media</span></li>
+            <li class="pilates"><time>18:00</time> 60 min <strong>Pilates</strong> Sala B <span class="etiqueta">Intensidad baja</span></li>
+          </ul>
+        </div>
+        <div class="dia">
+          <h3>Sábado</h3>
+          <h4>Mañana · 8:00–13:00</h4>
+          <ul>
+            <li class="boxeo"><time>10:00</time> 60 min <strong>Boxeo</strong> Sala A <span class="etiqueta">Intensidad alta</span></li>
+            <li class="pilates"><time>11:00</time> 60 min <strong>Pilates</strong> Sala B <span class="etiqueta">Intensidad baja</span></li>
+          </ul>
+          <h4>Tarde · 16:00–21:00</h4>
+          <p>Sin clases</p>
+        </div>
+      </div>
+
+      <div class="notas">
+        <p class="card"><strong>Sala de gimnasio:</strong> lunes a viernes de 7:00 a 22:00 y sábados de 9:00 a 20:00.</p>
+        <p class="card"><strong>Domingos:</strong> sin clases. Acceso libre a la sala de 9:00 a 14:00.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="pie">
-    <p>Reservio, reservas de clases de gimnasio</p>
-    <p>Proyecto Intermodular · 2.º SMR</p>
+    <div>
+      <p class="marca">Reservio</p>
+      <p>Reservas de clases de gimnasio · Proyecto Intermodular · 2.º SMR</p>
+    </div>
+    <nav class="menu" aria-label="Enlaces rápidos">
+      <a href="#inicio">Inicio</a>
+      <a href="#actividades">Actividades y reservas</a>
+      <a href="#horarios">Horarios</a>
+    </nav>
   </footer>
 
   <!-- Ficha de una actividad. <dialog> es una ventana del propio navegador: ya se cierra con ESC -->
@@ -162,15 +336,23 @@
       <button id="ficha-cerrar" type="button" aria-label="Cerrar">✕</button>
     </div>
     <div class="ficha-cuerpo">
-      <p id="ficha-descripcion"></p>
-      <dl>
-        <dt>Nivel orientativo</dt>
-        <dd id="ficha-nivel"></dd>
-        <dt>Qué llevar</dt>
-        <dd id="ficha-llevar"></dd>
-      </dl>
-      <h3>Próximas clases</h3>
-      <ul id="ficha-clases"></ul>
+      <div class="vista-info">
+        <p id="ficha-descripcion"></p>
+        <dl>
+          <dt>Nivel orientativo</dt>
+          <dd id="ficha-nivel"></dd>
+          <dt>Duración</dt>
+          <dd id="ficha-duracion"></dd>
+          <dt>Qué llevar</dt>
+          <dd id="ficha-llevar"></dd>
+        </dl>
+        <a id="ficha-plazas" class="btn secondary" href="#reservar">Ver plazas disponibles</a>
+      </div>
+      <div class="vista-reservas">
+        <h3>Próximas clases</h3>
+        <ul id="ficha-clases"></ul>
+        <p class="feedback" role="status"></p>
+      </div>
     </div>
   </dialog>
 

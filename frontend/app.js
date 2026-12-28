@@ -5,17 +5,20 @@ const claseSelect = document.getElementById('clase-select');
 const reservaForm = document.getElementById('reserva-form');
 const reservasList = document.getElementById('reservas-list');
 const refreshBtn = document.getElementById('refresh-btn');
-const feedback = document.getElementById('feedback');
 
 // Dirección del back-end (la web está en el puerto 5500 y la API en el 3000)
 const API_URL = 'http://localhost:3000';
 
 // Clases recibidas de la API. Las guardamos para usarlas también en las fichas
 let clasesCargadas = [];
+let reservasCargadas = []; // Reservas del usuario, para saber qué clases ya tiene
 
 function setFeedback(msg, isError = false) {
-  feedback.textContent = msg;
-  feedback.className = `feedback ${isError ? 'err' : 'ok'}`;
+  // Hay dos avisos: el del panel y el de la ficha
+  document.querySelectorAll('.feedback').forEach((aviso) => {
+    aviso.textContent = msg;
+    aviso.className = `feedback ${isError ? 'err' : 'ok'}`;
+  });
 }
 
 async function apiFetch(url, options = {}) {
@@ -92,6 +95,7 @@ async function loadReservas() {
     return;
   }
   const reservas = extractList(data, 'reservas');
+  reservasCargadas = reservas;
   if (!reservas.length) {
     reservasList.innerHTML = '<li class="item">No tienes reservas todavía.</li>';
     return;
@@ -116,18 +120,14 @@ async function loadReservas() {
     .join('');
 }
 
-reservaForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
+// Reservar y cancelar se usan desde el panel y desde la ficha
+async function reservar(idClase) {
   setFeedback('');
   // Solo enviamos la clase: cada clase ya tiene su propia fecha y hora
-  const payload = { id_clase: Number(claseSelect.value) };
-  // Bloqueamos el botón mientras responde el servidor, para evitar el doble clic
-  const boton = reservaForm.querySelector('button');
-  boton.disabled = true;
   const { res, data } = await apiFetch('/api/reservas', {
     method: 'POST',
-    body: JSON.stringify(payload),
-  }).finally(() => { boton.disabled = false; });
+    body: JSON.stringify({ id_clase: Number(idClase) }),
+  });
   if (res.status === 401) {
     await checkSession();
     return;
@@ -142,12 +142,9 @@ reservaForm.addEventListener('submit', async (e) => {
   }
   setFeedback('Reserva creada correctamente.');
   await Promise.all([loadReservas(), loadClases()]); // loadClases actualiza las plazas libres
-});
+}
 
-reservasList.addEventListener('click', async (e) => {
-  const btn = e.target.closest('button[data-id]');
-  if (!btn) return;
-  const id = btn.dataset.id;
+async function cancelar(id) {
   const { res, data } = await apiFetch(`/api/reservas/${id}`, { method: 'DELETE' });
   if (res.status === 404) {
     setFeedback(data.error || 'Reserva no encontrada o no pertenece a tu cuenta.', true);
@@ -159,6 +156,19 @@ reservasList.addEventListener('click', async (e) => {
   }
   setFeedback('Reserva cancelada.');
   await Promise.all([loadReservas(), loadClases()]);
+}
+
+reservaForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  // Bloqueamos el botón mientras responde el servidor, para evitar el doble clic
+  const boton = reservaForm.querySelector('button');
+  boton.disabled = true;
+  reservar(claseSelect.value).finally(() => { boton.disabled = false; });
+});
+
+reservasList.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-id]');
+  if (btn) cancelar(btn.dataset.id);
 });
 
 refreshBtn.addEventListener('click', loadReservas);
@@ -173,21 +183,25 @@ const INFO_ACTIVIDADES = {
   Boxeo: {
     descripcion: 'Aprende los golpes básicos, a moverte y a defenderte, sin combates ni contacto entre compañeros. La clase combina calentamiento, técnica y trabajo de saco. Es una buena forma de ganar resistencia y descargar tensión.',
     nivel: 'Apto para empezar desde cero. Es una clase intensa, pero puedes ir a tu ritmo.',
+    duracion: '60 minutos',
     llevar: 'Guantes y vendas si tienes, zapatillas deportivas, toalla y agua.',
   },
   Pilates: {
     descripcion: 'Ejercicios lentos y controlados para fortalecer el abdomen y la espalda, mejorar la postura y ganar movilidad. Se trabaja sobre esterilla, prestando mucha atención a la respiración y a hacer bien cada movimiento.',
     nivel: 'Apto para todos los niveles. Intensidad suave o media, sin saltos ni impacto.',
+    duracion: '60 minutos',
     llevar: 'Ropa cómoda, calcetines antideslizantes, toalla y agua.',
   },
   Aquagym: {
     descripcion: 'Ejercicio en la piscina al ritmo de la música. El agua ofrece resistencia para trabajar todo el cuerpo y, a la vez, reduce el impacto en las articulaciones. Es una clase amena para mantenerse en forma.',
     nivel: 'Apto para todos los niveles. Intensidad media, que puedes adaptar a tu ritmo.',
+    duracion: '60 minutos',
     llevar: 'Bañador, gorro, chanclas, toalla y agua para beber.',
   },
   Gimnasio: {
     descripcion: 'Entrenamiento en la sala de musculación y cardio, con máquinas, pesas y zona para calentar y estirar. Puedes centrarte en ganar fuerza, mejorar la resistencia o combinar las dos cosas en la misma sesión.',
     nivel: 'Apto para todos los niveles. Tú eliges los ejercicios, el peso y la intensidad.',
+    duracion: '90 minutos',
     llevar: 'Ropa y zapatillas deportivas, toalla para las máquinas y agua.',
   },
 };
@@ -215,13 +229,17 @@ function pintarClasesFicha(actividad) {
   fichaClases.innerHTML = clases
     .map((c) => {
       const completa = c.plazas_libres <= 0;
+      const reserva = reservasCargadas.find((r) => r.id_clase === c.id_clase && r.estado === 'confirmada');
+      const boton = reserva
+        ? `<button type="button" class="btn danger" data-id="${reserva.id_reserva}">Cancelar</button>`
+        : `<button type="button" class="btn" data-clase="${c.id_clase}" ${completa ? 'disabled' : ''}>${completa ? 'Completa' : 'Reservar'}</button>`;
       return `
         <li>
           <div>
             <strong>${formatearFecha(c.fecha, c.hora_inicio)}</strong>
             <div>${completa ? 'Sin plazas libres' : `Plazas libres: ${c.plazas_libres} de ${c.plazas_totales}`}</div>
           </div>
-          <button type="button" class="btn" data-clase="${c.id_clase}" ${completa ? 'disabled' : ''}>${completa ? 'Completa' : 'Elegir'}</button>
+          ${boton}
         </li>`;
     })
     .join('');
@@ -230,12 +248,15 @@ function pintarClasesFicha(actividad) {
 function abrirFicha(tarjeta) {
   const actividad = tarjeta.dataset.actividad;
   const info = INFO_ACTIVIDADES[actividad];
+  ficha.dataset.vista = tarjeta.closest('[data-vista]').dataset.vista; // "info" o "reservas": styles.css oculta la otra
   document.getElementById('ficha-cabecera').className = tarjeta.className; // Mismo color que la tarjeta
   document.getElementById('ficha-icono').innerHTML = tarjeta.querySelector('svg').outerHTML;
   document.getElementById('ficha-titulo').textContent = actividad;
   document.getElementById('ficha-descripcion').textContent = info.descripcion;
   document.getElementById('ficha-nivel').textContent = info.nivel;
+  document.getElementById('ficha-duracion').textContent = info.duracion;
   document.getElementById('ficha-llevar').textContent = info.llevar;
+  ficha.querySelector('.feedback').textContent = ''; // Quita el aviso de la vez anterior
   pintarClasesFicha(actividad);
   ficha.showModal(); // El navegador se encarga de cerrarla con ESC
   ficha.querySelector('.ficha-cuerpo').scrollTop = 0; // Cada ficha empieza desde arriba
@@ -252,15 +273,16 @@ ficha.addEventListener('click', (e) => {
   if (e.target === ficha) ficha.close();
 });
 
-// "Elegir" solo marca la clase en el formulario. Se reserva con el botón de siempre
+// "Ver plazas disponibles" cierra la ficha y el enlace lleva a #reservar
+document.getElementById('ficha-plazas').addEventListener('click', () => ficha.close());
+
+// Reserva o cancela sin salir de la ficha y vuelve a pintar las plazas
 fichaClases.addEventListener('click', (e) => {
-  const btn = e.target.closest('button[data-clase]');
-  if (!btn) return;
-  claseSelect.value = btn.dataset.clase;
-  setFeedback('');
-  ficha.close();
-  reservaForm.scrollIntoView({ block: 'center' });
-  reservaForm.querySelector('button').focus();
+  const btn = e.target.closest('button');
+  if (!btn || e.detail > 1) return; // detail > 1: segundo clic de un doble clic
+  btn.disabled = true;
+  const accion = btn.dataset.clase ? reservar(btn.dataset.clase) : cancelar(btn.dataset.id);
+  accion.finally(() => pintarClasesFicha(document.getElementById('ficha-titulo').textContent));
 });
 
 (async function init() {

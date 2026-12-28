@@ -2,31 +2,32 @@
 :root {
   color-scheme: dark;
 
-  --fondo: #232427;
-  --cabecera: #1b1c1e;
-  --tarjeta: #2d2f33;
-  --tarjeta-clara: #393b40;
-  --campo: #232427;
-  --borde: #45484e;
-  --borde-fuerte: #6d7178;
-  --texto: #f6f4f1;
-  --texto-suave: #c3c3c6;
-  --acento: #ff7a59;        /* Coral: color principal de Reservio */
-  --acento-claro: #ff9478;
-  --sobre-acento: #241713;  /* Texto oscuro encima del coral */
-  --verde: #8fe3ae;
-  --verde-fondo: #1f4030;
-  --rojo: #ffb3b3;
-  --rojo-fondo: #572a2e;
-  --sombra: 0 10px 28px rgb(0 0 0 / 0.28);
+  --cabecera: #090c12;
+  --fondo: #0e131c;           /* Carbón azulado */
+  --tarjeta: #1b2433;
+  --borde: #2e3a4e;
+  --borde-fuerte: #66758d;
+  --texto: #f4f6f9;
+  --texto-suave: #b4becd;
+  --acento: #ff7a59;          /* Coral: color principal de Reservio */
+  --acento-claro: #ff9a80;    /* Coral para textos y al pasar el ratón */
+  --acento-suave: #46291f;
+  --sobre-acento: #24110b;    /* Texto oscuro encima del coral */
+  --verde: #86e0a8;
+  --verde-suave: #1c3a2c;
+  --rojo: #ffaaa5;
+  --rojo-suave: #47242a;
+  --sombra: 0 10px 28px rgb(0 0 0 / 0.35);
+  --sin-foto: radial-gradient(circle at 80% 35%, #a8482f, #1c2233 65%); /* Se ve si falta una foto */
 
   /* Títulos con letra estrecha y deportiva. Son fuentes del sistema: no se descarga nada */
   --titulos: Bahnschrift, "DIN Alternate", "Avenir Next Condensed", "Roboto Condensed", "Segoe UI", sans-serif;
+
+  /* Margen lateral: el fondo llega a los bordes y el contenido mide 1080px como máximo */
+  --margen: max(1.25rem, (100% - 1080px) / 2);
 }
 
 * { box-sizing: border-box; }
-
-html { scroll-behavior: smooth; } /* Los enlaces de sección se desplazan con suavidad */
 
 body {
   margin: 0;
@@ -35,27 +36,49 @@ body {
   font: 1rem/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
 }
 
-h1, h2, p { margin: 0; }
-h1, h2 { font-family: var(--titulos); font-weight: 700; line-height: 1.15; }
-h2 { font-size: 1.5rem; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--titulos); line-height: 1.15; }
+h2 { font-size: 1.9rem; }
+h3 { font-size: 1.4rem; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
 
 /* app.js pone y quita esta clase para mostrar cada panel */
 .hidden { display: none !important; }
 
-/* ---------- Cabecera ---------- */
-.header { background: var(--cabecera); border-bottom: 1px solid var(--borde); }
+/* ---------- Las 3 vistas ---------- */
+/* Solo se ve la sección que indica el enlace (:target es el elemento del # de la dirección).
+   Sin # se ve Inicio */
+main > section { display: none; }
+main > section:target, main > section:has(:target), main:not(:has(:target)) > #inicio { display: block; }
+main > section, #actividades { scroll-margin-top: 100vh; } /* Cada vista se abre desde arriba, con el menú visible */
 
-.header-in {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem 2rem;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 0.9rem 1.25rem;
+/* Marca en el menú la vista abierta */
+body:not(:has(main :target)) .menu [href="#inicio"],
+body:has(#inicio:target) .menu [href="#inicio"],
+body:has(#clases :target) .menu [href="#actividades"],
+body:has(#horarios:target) .menu [href="#horarios"] { color: var(--texto); box-shadow: inset 0 -2px var(--acento); }
+
+/* Foto de fondo de cada vista: llena la pantalla y se queda quieta al bajar */
+#clases   { --foto: url("assets/bg-actividades.jpg"); }
+#horarios { --foto: url("assets/bg-horarios.jpg"); }
+#clases::before, #horarios::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  height: 100lvh; /* No cambia al esconderse la barra del móvil: evita saltos */
+  background: linear-gradient(rgb(9 12 18 / 0.8) 0 100%), var(--foto) center / cover, var(--sin-foto);
 }
 
+/* ---------- Cabecera ---------- */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  padding: 0.9rem var(--margen);
+  background: var(--cabecera);
+}
 .marca {
   display: flex;
   align-items: center;
@@ -66,174 +89,152 @@ h2 { font-size: 1.5rem; }
 }
 .logo { width: 38px; height: 38px; }
 
-.menu { display: flex; gap: 1.5rem; margin-right: auto; }
+.menu { display: flex; gap: 1.5rem; }
 .menu a { padding: 0.6rem 0; color: var(--texto-suave); text-decoration: none; }
-.menu a:hover { color: var(--texto); text-decoration: underline; text-underline-offset: 0.4em; }
-/* "Mis reservas" solo aparece en el menú con la sesión iniciada */
-body:has(#app-panel.hidden) .con-sesion { display: none; }
+.menu a:hover { color: var(--acento-claro); text-decoration: underline; text-underline-offset: 0.4em; }
 
-#auth-box { display: flex; align-items: center; gap: 1.25rem; color: var(--texto-suave); }
+#auth-box { display: flex; align-items: center; gap: 1.25rem; margin-left: auto; color: var(--texto-suave); }
 #auth-box span { min-width: 0; overflow-wrap: anywhere; } /* Un email largo no rompe la página */
 
-/* ---------- Estructura ---------- */
-.container { max-width: 1000px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
-
-/* Formulario a la izquierda y reservas a la derecha. En pantallas pequeñas, en una columna */
-#app-panel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; gap: 1.5rem; }
-
-.titulo-seccion { margin: 2.75rem 0 1rem; }
-#actividades, #reservar, #mis-reservas { scroll-margin-top: 1.25rem; }
-
-.row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
-
-.card {
-  padding: 1.75rem;
-  border: 1px solid var(--borde);
-  border-radius: 16px;
-  background: var(--tarjeta);
-  box-shadow: var(--sombra);
-}
-
-/* La tarjeta para reservar es más clara: es lo principal de la página */
-.destacada { background: var(--tarjeta-clara); border-color: var(--borde-fuerte); }
-
-#login-panel { padding: 2.75rem 1.5rem; text-align: center; }
-#login-panel h2 { font-size: 1.9rem; }
-#login-panel p { max-width: 25rem; margin: 0.6rem auto 1.75rem; color: var(--texto-suave); }
+/* Sin sesión se ve el botón de Google. Con sesión, el usuario y el botón Salir que escribe app.js */
+.entrar { margin-left: auto; }
+body:has(#login-panel.hidden) .entrar, body:has(#login-panel:not(.hidden)) #auth-box { display: none; }
 
 /* ---------- Presentación (hero) ---------- */
 .hero {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 2rem;
-  padding: 2.5rem;
-  border: 1px solid var(--borde);
-  border-radius: 20px;
-  background: linear-gradient(120deg, var(--tarjeta) 35%, #57342c);
-  box-shadow: var(--sombra);
+  --capa: linear-gradient(90deg, rgb(9 12 18 / 0.9) 30%, rgb(9 12 18 / 0.35)); /* Oscurece la foto para leer bien el texto */
+  padding: 5.5rem var(--margen) 7.5rem;
+  /* De arriba abajo: fundido con la página, capa oscura, foto y degradado de reserva */
+  background:
+    linear-gradient(to top, var(--fondo), transparent 40%),
+    var(--capa),
+    url("assets/hero-boxeo.jpg") center / cover,
+    var(--sin-foto);
+  background-repeat: no-repeat;
 }
-.hero h1 { max-width: 13em; font-size: clamp(2.1rem, 5vw, 3.1rem); line-height: 1.05; text-wrap: balance; }
-.hero .subtitulo { max-width: 31rem; margin: 0.9rem 0 1.5rem; color: var(--texto-suave); font-size: 1.1rem; }
-.hero svg {
-  flex: none;
-  width: 250px;
-  fill: none;
-  stroke: var(--acento);
-  stroke-width: 3;
-  stroke-linecap: round;
-  transform: rotate(-14deg);
-}
-.etiqueta {
-  width: fit-content;
-  margin-bottom: 0.9rem;
-  padding: 0.2rem 0.75rem;
-  border: 1px solid var(--borde-fuerte);
-  border-radius: 999px;
-  color: var(--acento-claro);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
+.hero h1 { max-width: 11em; margin-bottom: 1rem; font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.03; text-wrap: balance; }
+.acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.75rem 0 2rem; }
+.acciones .btn { min-height: 50px; }
+
+.subtitulo { max-width: 34rem; color: var(--texto-suave); font-size: 1.1rem; text-wrap: balance; }
+
+.datos { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; color: var(--texto-suave); font-size: 0.95rem; }
+.datos strong { display: block; color: var(--texto); font: 700 1.2rem/1.3 var(--titulos); }
 
 /* ---------- Los 3 pasos ---------- */
 .pasos {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 1rem 0 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin-top: -4rem; /* Sube las tarjetas sobre el borde del hero */
+  padding: 0 var(--margen);
   counter-reset: paso;
 }
-.pasos li {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-content: start;
-  align-items: center;
-  gap: 0.35rem 0.75rem;
-  padding: 1.1rem;
-  border: 1px solid var(--borde);
-  border-radius: 14px;
-  background: var(--tarjeta);
-  counter-increment: paso;
-}
+.pasos li { position: relative; padding: 1.1rem 1.25rem 1.1rem 4.25rem; color: var(--texto-suave); counter-increment: paso; }
 .pasos li::before {
   content: counter(paso);
-  width: 2rem;
+  position: absolute;
+  left: 1.25rem;
+  width: 2.2rem;
   border-radius: 50%;
   background: var(--acento);
   color: var(--sobre-acento);
-  font: 700 1.1rem/2rem var(--titulos);
+  font: 700 1.1rem/2.2rem var(--titulos);
   text-align: center;
 }
-.pasos h2 { font-size: 1.2rem; }
-.pasos p { grid-column: 2; color: var(--texto-suave); font-size: 0.95rem; }
+.pasos strong { display: block; color: var(--texto); font: 700 1.2rem/1.6 var(--titulos); }
 
-/* ---------- Tarjetas de actividades ---------- */
-.actividades {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 0 0 2.75rem;
-  padding: 0;
-  list-style: none;
-}
-.actividades button {
-  display: grid;
-  justify-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  padding: 1.4rem 0.25rem 1.1rem;
-  border: 0;
-  border-radius: 14px;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.22);
-  color: #fff;
-  font-family: var(--titulos);
-  font-size: 1.1rem;
-  cursor: pointer;
-  transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
-}
-/* Relieve: la tarjeta sube y su sombra crece, con el ratón o con el teclado */
-.actividades button:hover,
-.actividades button:focus-visible {
-  transform: translateY(-5px);
-  box-shadow: 0 14px 26px rgb(0 0 0 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.35);
-  filter: brightness(1.1);
-}
-.actividades button:active { transform: translateY(-1px); }
+/* Acceso rápido a las otras vistas */
+.accesos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+.accesos a { padding: 1.5rem; color: var(--texto-suave); text-decoration: none; transition: border-color 0.18s; }
+.accesos a:hover { border-color: var(--acento); }
+.accesos h2 { margin-bottom: 0.4rem; color: var(--texto); font-size: 1.5rem; }
+.accesos .enlace { display: block; margin-top: 0.75rem; }
 
-.actividades svg, #ficha-icono svg {
-  width: 56px;
-  height: 56px;
+/* ---------- Estructura ---------- */
+.apartado { padding: 3.5rem var(--margen); }
+.apartado > .subtitulo { margin: 0.4rem 0 1.5rem; }
+#reservar { background: rgb(20 27 39 / 0.6); } /* Tono de panel: separa Reservas y deja ver la foto */
+
+.row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+
+.card { border: 1px solid var(--borde); border-radius: 16px; background: var(--tarjeta); box-shadow: var(--sombra); }
+
+#login-panel { padding: 2.5rem 1.5rem; text-align: center; }
+#login-panel p { max-width: 25rem; margin: 0.6rem auto 1.5rem; color: var(--texto-suave); }
+
+/* ---------- Actividades: tarjetas de Inicio y plazas de Reservas ---------- */
+/* Cada actividad tiene su color. Lo usan las tarjetas, la ficha y el horario */
+.boxeo    { --color: #b8412b; }
+.pilates  { --color: #7c53a6; }
+.aquagym  { --color: #17778e; }
+.gimnasio { --color: #52627f; }
+.boxeo, .pilates, .aquagym, .gimnasio { --claro: color-mix(in srgb, var(--color) 50%, white); } /* Para textos y bordes */
+
+.icono {
+  flex: none;
+  width: 48px;
+  height: 48px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.boxeo    { background: linear-gradient(160deg, #bd4530, #8a2c1e); }
-.pilates  { background: linear-gradient(160deg, #7d5a9c, #573c73); }
-.aquagym  { background: linear-gradient(160deg, #1b788c, #125363); }
-.gimnasio { background: linear-gradient(160deg, #596275, #3b4251); }
+
+.actividades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+.actividades button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  padding: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
+  color: var(--texto-suave);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s, border-color 0.18s;
+}
+.actividades button:hover, .actividades button:focus-visible { transform: translateY(-3px); border-color: var(--acento); }
+.actividades strong { display: block; color: var(--texto); font: 700 1.2rem/1.2 var(--titulos); }
+
+.enlace { color: var(--acento-claro); font-weight: 600; }
+.enlace::after { content: " ›"; }
+
+.etiqueta { padding: 0.15rem 0.7rem; border-radius: 999px; background: var(--fondo); font-size: 0.85rem; }
+
+/* En la tarjeta, el dibujo ocupa toda la parte de arriba con el color de la actividad */
+.tarjetas .icono { width: calc(100% + 2rem); height: 120px; margin: -1rem -1rem 0.4rem; padding: 32px; background: var(--color); color: #fff; }
+.tarjetas strong, .enlace { flex-basis: 100%; }
+.tarjetas strong { font-size: 1.4rem; }
+
+.plazas { margin-bottom: 1.25rem; }
+.plazas .icono { width: 34px; height: 34px; color: var(--claro); }
 
 /* ---------- Ficha de la actividad (ventana) ---------- */
 #ficha {
-  width: min(520px, calc(100% - 2rem));
+  width: min(520px, 100% - 2rem);
   max-height: calc(100dvh - 2rem);
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--borde-fuerte);
-  border-radius: 18px;
+  border: 0;
+  border-radius: 16px;
   background: var(--tarjeta);
   color: var(--texto);
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
 }
 #ficha[open] { display: flex; flex-direction: column; }
-#ficha::backdrop { background: rgb(10 10 12 / 0.7); }
+#ficha::backdrop { background: rgb(5 7 11 / 0.75); }
 html:has(#ficha[open]) { overflow: hidden; scrollbar-gutter: stable; } /* La página de detrás no se mueve */
 
-#ficha-cabecera { display: flex; align-items: center; gap: 0.9rem; padding: 1rem 1.25rem; color: #fff; }
-#ficha-cabecera h2 { flex: 1; font-size: 1.8rem; }
+#ficha-cabecera { display: flex; align-items: center; gap: 0.9rem; padding: 1rem 1.25rem; background: var(--color); color: #fff; }
+#ficha-cabecera h2 { flex: 1; }
 #ficha-icono { display: flex; }
 
 #ficha-cerrar {
@@ -247,46 +248,46 @@ html:has(#ficha[open]) { overflow: hidden; scrollbar-gutter: stable; } /* La pá
   cursor: pointer;
 }
 #ficha-cerrar:hover { background: rgb(0 0 0 / 0.5); }
-#ficha :focus-visible { outline-color: #fff; }
+#ficha-cabecera :focus-visible { outline-color: #fff; }
 
 .ficha-cuerpo { padding: 1.25rem; overflow-y: auto; }
+/* La ficha tiene dos vistas y solo se ve una */
+#ficha[data-vista="info"] .vista-reservas, #ficha[data-vista="reservas"] .vista-info { display: none; }
 .ficha-cuerpo dl { margin: 1rem 0 1.5rem; }
 .ficha-cuerpo dt { font-weight: 600; }
 .ficha-cuerpo dd { margin: 0 0 0.7rem; color: var(--texto-suave); }
-.ficha-cuerpo h3 { margin: 0 0 0.75rem; font: 700 1.25rem/1.2 var(--titulos); }
+.ficha-cuerpo h3 { margin-bottom: 0.75rem; }
+.ficha-cuerpo .feedback { position: sticky; bottom: 0; } /* El aviso se ve aunque la lista sea larga */
 
-#ficha-clases { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
-#ficha-clases li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 0.9rem;
-  border-radius: 12px;
-  background: var(--tarjeta-clara);
-  color: var(--texto-suave);
-}
-#ficha-clases strong { color: var(--texto); }
 #ficha-clases .btn:disabled { background: var(--borde); color: var(--texto-suave); opacity: 1; cursor: not-allowed; }
-#ficha-clases .ficha-aviso { justify-content: center; padding: 1.25rem 1rem; text-align: center; }
+#ficha-clases .ficha-aviso { justify-content: center; text-align: center; }
 
-/* ---------- Formulario y botones ---------- */
-form { display: grid; gap: 0.6rem; margin-top: 1.1rem; }
+/* ---------- Panel de reservas ---------- */
+#app-panel { display: grid; grid-template-columns: 5fr 7fr; overflow: hidden; }
+.nueva, .reservas { min-width: 0; padding: 1.75rem; }
+.nueva { border-right: 1px solid var(--borde); background: var(--fondo); }
+.nueva h3, .reservas h3 { line-height: 44px; } /* Misma altura que el botón Actualizar: los títulos quedan alineados */
+
+form { display: grid; gap: 0.5rem; margin-top: 0.75rem; }
+form label { color: var(--texto-suave); font-weight: 600; }
 form .btn { min-height: 52px; margin-top: 0.75rem; font-size: 1.1rem; }
-form label { font-weight: 600; }
 
 select {
   width: 100%;
   min-height: 52px;
-  padding: 0.6rem 0.75rem;
+  padding: 0 2.5rem 0 0.9rem;
   border: 1px solid var(--borde-fuerte);
   border-radius: 10px;
-  background: var(--campo);
+  appearance: none; /* Quita la flecha del navegador y ponemos la nuestra */
+  background: var(--tarjeta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23ff9a80' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.9rem center / 12px;
   color: var(--texto);
   font: inherit;
+  text-overflow: ellipsis;
+  cursor: pointer;
 }
 select:hover { border-color: var(--acento); }
 
+/* ---------- Botones ---------- */
 .btn {
   display: inline-flex;
   justify-content: center;
@@ -301,77 +302,32 @@ select:hover { border-color: var(--acento); }
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  transition: background-color 0.15s, border-color 0.15s;
 }
 .btn:hover { background: var(--acento-claro); }
-.btn:active { background: #f0694a; }
 .btn:disabled { opacity: 0.6; cursor: wait; } /* Mientras se guarda la reserva */
 
-.btn.secondary, .btn.danger {
-  border-color: var(--borde-fuerte);
-  background: transparent;
-  color: var(--texto);
-  font-weight: 600;
-}
+.btn.secondary, .btn.danger { border-color: var(--borde-fuerte); background: var(--tarjeta); color: var(--texto); font-weight: 600; }
 .btn.secondary:hover { background: var(--borde); }
-.btn.danger:hover { border-color: #c23b40; background: #b3343a; color: #fff; }
+.btn.danger:hover { border-color: var(--rojo); background: var(--rojo-suave); color: var(--rojo); }
 
 /* Contorno visible al moverse con el teclado */
-:focus-visible, .filtro input:focus-visible + label {
-  outline: 3px solid var(--acento-claro);
-  outline-offset: 2px;
-}
+:focus-visible, .filtro input:focus-visible + label { outline: 3px solid var(--acento-claro); outline-offset: 2px; }
 
 /* ---------- Mensajes (app.js añade "ok" o "err") ---------- */
+.feedback { margin-top: 1.1rem; padding: 0.8rem 1rem; border: 1px solid; border-radius: 10px; font-weight: 600; }
 .feedback:empty { display: none; }
-.feedback {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 1.1rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid;
-  border-radius: 10px;
-  font-weight: 600;
-}
-.feedback::before {
-  flex: none;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  color: var(--cabecera);
-  font-weight: 700;
-  line-height: 1.6rem;
-  text-align: center;
-}
-.feedback.ok { background: var(--verde-fondo); color: var(--verde); }
-.feedback.ok::before { content: "✓"; background: var(--verde); }
-.feedback.err { background: var(--rojo-fondo); color: var(--rojo); }
-.feedback.err::before { content: "!"; background: var(--rojo); }
+.feedback.ok { background: var(--verde-suave); color: var(--verde); }
+.feedback.ok::before { content: "✓ "; }
+.feedback.err { background: var(--rojo-suave); color: var(--rojo); }
 
 /* ---------- Filtro de reservas ---------- */
-.filtro {
-  display: flex;
-  gap: 0.25rem;
-  margin: 1.25rem 0 1rem;
-  padding: 0.25rem;
-  border: 0;
-  border-radius: 12px;
-  background: var(--campo);
-}
+.filtro { display: flex; margin: 1.25rem 0; padding: 0.25rem; border: 1px solid var(--borde); border-radius: 12px; background: var(--fondo); }
 /* El círculo se oculta a la vista, pero sigue funcionando con el teclado */
 .filtro input { position: absolute; opacity: 0; pointer-events: none; }
-.filtro label {
-  display: grid;
-  place-items: center;
-  flex: 1 1 auto;
-  min-height: 44px;
-  border-radius: 9px;
-  color: var(--texto-suave);
-  cursor: pointer;
-}
+.filtro label { display: grid; place-items: center; flex: auto; min-height: 44px; border-radius: 9px; color: var(--texto-suave); cursor: pointer; }
 .filtro label:hover { color: var(--texto); }
-.filtro input:checked + label { background: var(--borde); color: var(--texto); font-weight: 600; }
+.filtro input:checked + label { background: var(--acento-suave); color: var(--acento-claro); font-weight: 600; }
 
 /* app.js escribe el estado de cada reserva en data-estado.
    Según la opción marcada, ocultamos las del otro estado. */
@@ -380,48 +336,35 @@ select:hover { border-color: var(--acento); }
   display: none;
 }
 
-/* ---------- Lista de reservas ---------- */
-.list { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+/* ---------- Listas: reservas y clases de la ficha ---------- */
+.list, #ficha-clases { display: grid; gap: 0.6rem; }
 
-.item {
+.item, #ficha-clases li {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.75rem 1rem;
-  padding: 1rem 1.1rem;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
   border: 1px solid var(--borde);
   border-radius: 12px;
-  background: var(--tarjeta-clara);
   color: var(--texto-suave);
-  transition: border-color 0.15s;
 }
-.item:hover { border-color: var(--borde-fuerte); }
-.item strong { color: var(--texto); font-family: var(--titulos); font-size: 1.25rem; }
+.item strong { color: var(--texto); font: 700 1.2rem var(--titulos); }
+#ficha-clases strong { color: var(--texto); }
 
-.badge { padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.9rem; font-weight: 600; }
+.badge { padding: 0.2rem 0.75rem; border-radius: 999px; background: var(--borde); font-size: 0.9rem; font-weight: 600; }
 .badge::first-letter { text-transform: uppercase; }
+.item[data-estado="confirmada"] .badge { background: var(--verde-suave); color: var(--verde); }
 
-.item[data-estado="confirmada"] .badge { background: var(--verde-fondo); color: var(--verde); }
-.item[data-estado="cancelada"] .badge { background: var(--borde); color: var(--texto-suave); }
-
-/* Reserva cancelada: sin relleno y con el nombre tachado */
-.item[data-estado="cancelada"] { background: transparent; }
-.item[data-estado="cancelada"] strong {
-  color: var(--texto-suave);
-  font-weight: 400;
-  text-decoration: line-through;
-}
+/* Reserva cancelada: con el nombre tachado */
+.item[data-estado="cancelada"] strong { color: var(--texto-suave); text-decoration: line-through; }
 
 /* ---------- Estados vacíos y de carga ---------- */
-.item:not([data-estado]),
-.list:empty::before,
-.list::after {
+.item:not([data-estado]), .list:empty::before, .list::after {
   display: block;
   padding: 2rem 1rem;
   border: 1px dashed var(--borde-fuerte);
   border-radius: 12px;
-  background: transparent;
   color: var(--texto-suave);
   text-align: center;
 }
@@ -438,48 +381,84 @@ select:hover { border-color: var(--acento); }
   content: "No tienes reservas canceladas.";
 }
 
+/* ---------- Horarios ---------- */
+.leyenda, .leyenda ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.5rem; }
+.leyenda { justify-content: space-between; margin-bottom: 1.25rem; color: var(--texto-suave); font-size: 0.9rem; }
+.leyenda li::before { content: ""; display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.4rem; border-radius: 4px; background: var(--claro); }
+.leyenda strong { color: var(--texto); }
+
+/* Una columna por día. Si no caben (móvil), se desliza solo el horario y no la página */
+.semana { display: grid; grid-template-columns: repeat(6, minmax(158px, 1fr)); gap: 0.75rem; overflow-x: auto; padding: 1.25rem; }
+.dia h3 { padding-bottom: 0.6rem; border-bottom: 2px solid var(--acento); font-size: 1.2rem; }
+.dia h4 { margin: 1rem 0 0.5rem; color: var(--texto-suave); font-size: 0.85rem; }
+.dia ul { display: grid; gap: 0.6rem; }
+.dia p { color: var(--texto-suave); font-size: 0.9rem; }
+
+.dia li {
+  padding: 0.7rem 0.75rem;
+  border-left: 4px solid var(--claro);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color) 28%, var(--tarjeta));
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.dia li:hover { transform: translateY(-3px); box-shadow: var(--sombra); }
+.dia time { margin-right: 0.3rem; color: var(--texto); font: 700 1.35rem/1.2 var(--titulos); }
+.dia strong { display: block; color: var(--claro); font-size: 1rem; }
+.dia .etiqueta { display: block; width: fit-content; margin-top: 0.5rem; background: var(--fondo); color: var(--claro); font-size: 0.8rem; font-weight: 600; }
+
+.notas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; font-size: 0.95rem; }
+.notas p { flex: 1 1 20rem; padding: 0.9rem 1.25rem; color: var(--texto-suave); }
+.notas strong { color: var(--texto); }
+
 /* ---------- Pie de página ---------- */
 .pie {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.25rem 2rem;
-  width: min(960px, 100% - 2rem);
-  margin: 0 auto;
-  padding: 1.5rem 0 2rem;
+  align-items: center;
+  gap: 1rem 3rem;
+  padding: 2rem var(--margen);
   border-top: 1px solid var(--borde);
+  background: var(--cabecera);
   color: var(--texto-suave);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 }
 
 /* ---------- Tableta ---------- */
-@media (max-width: 820px) {
-  .menu { order: 1; width: 100%; } /* Los enlaces pasan a la segunda fila */
+@media (max-width: 900px) {
+  .hero { --capa: linear-gradient(rgb(9 12 18 / 0.78) 0 100%); } /* El texto ocupa todo el ancho: capa uniforme */
+  .header .menu { order: 1; width: 100%; } /* Los enlaces pasan a la última fila */
+  .actividades { grid-template-columns: repeat(2, 1fr); }
   #app-panel { grid-template-columns: minmax(0, 1fr); }
-  .hero svg { width: 170px; }
+  .nueva { border-right: 0; border-bottom: 1px solid var(--borde); }
 }
 
 /* ---------- Móvil ---------- */
-@media (max-width: 560px) {
-  .header-in { padding: 0.9rem 1rem 0.4rem; }
+@media (max-width: 720px) {
+  :root { --margen: 1rem; }
+  .header { column-gap: 1rem; }
+  .entrar { padding-inline: 0.7rem; }
+  .menu { gap: 1.1rem; }
   #auth-box:has(button) { width: 100%; justify-content: space-between; }
-  .hero { padding: 1.5rem 1.1rem; }
-  .hero svg { display: none; }
-  .hero .btn { width: 100%; min-height: 52px; }
-  .pasos { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
-  .pasos li { padding: 0.9rem; }
-  .titulo-seccion { margin-top: 2rem; }
-  .container { padding: 1rem 1rem 3rem; }
-  .card { padding: 1.25rem 0.9rem; }
-  select { padding-inline: 0.3rem; } /* Para que quepan la actividad, la fecha y la hora */
-  .actividades { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 2rem; }
-  .actividades button { grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: 0.6rem; padding: 0.75rem; }
-  .actividades svg, #ficha-icono svg { width: 40px; height: 40px; }
+  .hero { padding-block: 3rem 6rem; }
+  .apartado { padding-block: 2.25rem; }
+  .acciones .btn { flex: auto; }
+  .datos strong { display: inline; }
+  .pasos, .accesos { grid-template-columns: 1fr; gap: 0.75rem; }
+  .actividades { gap: 0.75rem; }
+  .actividades button { padding: 0.75rem; }
+  .tarjetas .icono { width: calc(100% + 1.5rem); height: 92px; margin: -0.75rem -0.75rem 0.3rem; padding: 22px; }
+  .nueva, .reservas { padding: 1.25rem 0.9rem; }
+  select { padding: 0 1.9rem 0 0.6rem; background-position: right 0.6rem center; }
   .ficha-cuerpo { padding: 1rem; }
-  #ficha-clases .btn { padding-inline: 0.9rem; }
+  #ficha-clases li { padding-inline: 0.75rem; }
+  #ficha-clases .btn { padding-inline: 0.8rem; }
+  .item { flex-wrap: wrap; }
   .item .row { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; scroll-behavior: auto !important; }
+  * { transition: none !important; }
 }
