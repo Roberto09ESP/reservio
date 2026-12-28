@@ -1,0 +1,114 @@
+DROP DATABASE IF EXISTS reservio_gimnasio;
+CREATE DATABASE IF NOT EXISTS reservio_gimnasio;
+USE reservio_gimnasio;
+
+-- Base de datos de Reservio para TiDB Cloud.
+-- ATENCIÓN: la primera línea borra la base de datos, con todas sus reservas y usuarios.
+--
+-- Claves, índices y AUTO_INCREMENT están dentro de cada CREATE TABLE, porque TiDB
+-- no permite añadir AUTO_INCREMENT después con ALTER TABLE ... MODIFY.
+-- Las tablas van en este orden para que cada clave foránea apunte a una tabla ya creada.
+
+-- ---------- Actividades ----------
+CREATE TABLE actividades (
+  id_actividad int NOT NULL AUTO_INCREMENT,
+  nombre varchar(50) NOT NULL,
+  descripcion text DEFAULT NULL,
+  estado enum('activa','inactiva') DEFAULT 'activa',
+  PRIMARY KEY (id_actividad)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO actividades (id_actividad, nombre, descripcion, estado) VALUES
+(1, 'Boxeo', 'Entrenamiento de boxeo sin contacto y saco', 'activa'),
+(2, 'Pilates', 'Control postural, core y movilidad', 'activa'),
+(3, 'Aquagym', 'Ejercicio físico en piscina', 'activa'),
+(4, 'Gimnasio', 'Sala de musculación y cardio', 'activa');
+
+-- ---------- Usuarios ----------
+CREATE TABLE usuarios (
+  id_usuario int NOT NULL AUTO_INCREMENT,
+  nombre varchar(100) NOT NULL,
+  email varchar(150) NOT NULL,
+  google_id varchar(255) NOT NULL,
+  rol enum('cliente','admin') DEFAULT 'cliente',
+  estado enum('activo','inactivo') DEFAULT 'activo',
+  PRIMARY KEY (id_usuario),
+  UNIQUE KEY email (email),
+  UNIQUE KEY google_id (google_id)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO usuarios (id_usuario, nombre, email, google_id, rol, estado) VALUES
+(1, 'Carlos Admin', 'admin@reservio-gimnasio.local', 'google-id-admin-001', 'admin', 'activo'),
+(2, 'Marta Ruiz', 'marta.ruiz@ejemplo.local', 'google-id-user-001', 'cliente', 'activo'),
+(3, 'Javier Gómez', 'javier.gomez@ejemplo.local', 'google-id-user-002', 'cliente', 'activo'),
+(4, 'Elena Navarro', 'elena.navarro@ejemplo.local', 'google-id-user-003', 'cliente', 'activo');
+
+-- ---------- Horarios ----------
+CREATE TABLE horarios (
+  id_horario int NOT NULL AUTO_INCREMENT,
+  id_actividad int NOT NULL,
+  dia_semana enum('Lunes','Martes','Miercoles','Jueves','Viernes','Sabado','Domingo') NOT NULL,
+  hora_inicio time NOT NULL,
+  hora_fin time NOT NULL,
+  plazas_max int NOT NULL,
+  estado enum('activo','inactivo') DEFAULT 'activo',
+  PRIMARY KEY (id_horario),
+  UNIQUE KEY id_actividad (id_actividad, dia_semana, hora_inicio),
+  CONSTRAINT fk_horarios_actividades FOREIGN KEY (id_actividad) REFERENCES actividades (id_actividad)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO horarios (id_horario, id_actividad, dia_semana, hora_inicio, hora_fin, plazas_max, estado) VALUES
+(1, 1, 'Lunes', '09:00:00', '10:30:00', 18, 'activo'),
+(2, 2, 'Martes', '18:00:00', '19:00:00', 12, 'activo'),
+(3, 3, 'Miercoles', '11:00:00', '12:00:00', 20, 'activo'),
+(4, 4, 'Jueves', '17:30:00', '19:00:00', 25, 'activo');
+
+-- ---------- Clases ----------
+CREATE TABLE clases (
+  id_clase int NOT NULL AUTO_INCREMENT,
+  id_actividad int NOT NULL,
+  id_horario int DEFAULT NULL,
+  fecha date NOT NULL,
+  hora_inicio time NOT NULL,
+  hora_fin time NOT NULL,
+  plazas_totales int NOT NULL,
+  estado enum('programada','cancelada','finalizada') DEFAULT 'programada',
+  PRIMARY KEY (id_clase),
+  UNIQUE KEY id_horario (id_horario, fecha),
+  KEY fk_clases_actividades (id_actividad),
+  KEY idx_clases_fecha_estado (fecha, estado),
+  CONSTRAINT fk_clases_actividades FOREIGN KEY (id_actividad) REFERENCES actividades (id_actividad),
+  CONSTRAINT fk_clases_horarios FOREIGN KEY (id_horario) REFERENCES horarios (id_horario)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO clases (id_clase, id_actividad, id_horario, fecha, hora_inicio, hora_fin, plazas_totales, estado) VALUES
+(1, 1, 1, '2026-12-21', '09:00:00', '10:00:00', 15, 'programada'),
+(2, 2, 2, '2026-12-22', '18:00:00', '19:00:00', 12, 'programada'),
+(3, 3, 3, '2026-12-23', '11:00:00', '12:00:00', 20, 'programada'),
+(4, 1, NULL, '2026-12-26', '10:00:00', '11:30:00', 10, 'programada');
+
+-- ---------- Reservas ----------
+-- reserva_activa se calcula sola: vale 1 si la reserva está confirmada y NULL si está cancelada.
+-- Junto con la clave única (id_usuario, id_clase, reserva_activa) impide dos reservas
+-- confirmadas iguales, pero permite guardar varias canceladas como historial.
+CREATE TABLE reservas (
+  id_reserva int NOT NULL AUTO_INCREMENT,
+  id_usuario int NOT NULL,
+  id_clase int NOT NULL,
+  fecha_reserva datetime DEFAULT CURRENT_TIMESTAMP,
+  estado enum('confirmada','cancelada') DEFAULT 'confirmada',
+  reserva_activa tinyint GENERATED ALWAYS AS (CASE WHEN estado = 'confirmada' THEN 1 ELSE NULL END) STORED,
+  PRIMARY KEY (id_reserva),
+  UNIQUE KEY id_usuario (id_usuario, id_clase, reserva_activa),
+  KEY fk_reservas_clases (id_clase),
+  KEY idx_reservas_usuario_estado (id_usuario, estado),
+  CONSTRAINT fk_reservas_clases FOREIGN KEY (id_clase) REFERENCES clases (id_clase),
+  CONSTRAINT fk_reservas_usuarios FOREIGN KEY (id_usuario) REFERENCES usuarios (id_usuario)
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO reservas (id_reserva, id_usuario, id_clase, fecha_reserva, estado) VALUES
+(1, 2, 1, '2026-12-17 17:47:21', 'confirmada'),
+(2, 3, 2, '2026-12-17 17:47:21', 'confirmada'),
+(3, 4, 3, '2026-12-17 17:47:21', 'cancelada'),
+(4, 2, 2, '2026-12-17 17:49:39', 'cancelada'),
+(5, 2, 2, '2026-12-17 17:49:55', 'confirmada');

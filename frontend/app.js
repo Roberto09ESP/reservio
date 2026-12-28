@@ -6,8 +6,8 @@ const reservaForm = document.getElementById('reserva-form');
 const reservasList = document.getElementById('reservas-list');
 const refreshBtn = document.getElementById('refresh-btn');
 
-// Dirección del back-end (la web está en el puerto 5500 y la API en el 3000)
-const API_URL = 'http://localhost:3000';
+// Dirección del back-end. Vacía: es la misma que la de la web, en local y en Render
+const API_URL = '';
 
 // Clases recibidas de la API. Las guardamos para usarlas también en las fichas
 let clasesCargadas = [];

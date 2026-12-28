@@ -26,7 +26,7 @@ router.get('/', async (req, res) => {
     FROM clases c
     JOIN actividades a ON a.id_actividad = c.id_actividad
     LEFT JOIN reservas r ON r.id_clase = c.id_clase AND r.estado = 'confirmada'
-    GROUP BY c.id_clase
+    GROUP BY c.id_clase, a.nombre
     ORDER BY c.fecha, c.hora_inicio
   `);
 
